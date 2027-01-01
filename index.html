@@ -136,10 +136,16 @@ button { border: 0; background: none; padding: 0; cursor: pointer; touch-action:
 .hand-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-weight: 600; }
 .hand-head .muted { font-weight: 400; }
 .hand ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.hand ul.ppl { grid-template-columns: repeat(3, 1fr); }
+.ppl .mini { min-height: 60px; }
 .mini { min-height: 72px; border-radius: 9px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--line); font-weight: 600; font-size: 14px; line-height: 1.15; min-width: 0; }
 .mini small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .mini.played { background: var(--c); border-color: var(--c); color: var(--on-card); }
 .mini.played small { color: inherit; font-weight: 600; }
+.mini.next { border-color: var(--ink); }
+.mini.next small { color: inherit; font-weight: 700; }
+.mode-btn { width: 100%; min-height: 48px; margin-bottom: -12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); }
+.mode-btn u { color: var(--ink); font-weight: 600; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
 .today-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .today h2 { font-size: 23px; }
@@ -254,6 +260,11 @@ dialog {
 dialog::backdrop { background: rgb(8 12 18 / .6); }
 dialog[open] { display: grid; gap: 12px; }
 dialog h2 { font-size: 27px; }
+.mode { border: 2px solid var(--line); border-radius: var(--r); padding: 14px 16px; min-height: 84px; }
+.mode b { display: block; font-size: 19px; }
+.mode span { color: var(--muted); }
+.mode[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.mode[aria-pressed="true"] span { color: inherit; }
 .urgent { border: 2px solid var(--ink); border-radius: var(--r); padding: 12px 14px; font-weight: 600; }
 
 @media (max-width: 360px) {
@@ -276,7 +287,7 @@ dialog h2 { font-size: 27px; }
 <script>
 (() => {
 'use strict';
-const GAME = {"missions":[{"id":"POWER_A","name":"Power A: Squat and Row","type":"power","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"goblet_squat","name":"Goblet squat","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Dumbbell at chest, whole foot on the floor.","swap":"Leg press"},{"id":"cable_row","name":"Seated cable row","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Pull to belly, hold 2 seconds.","swap":"Machine row"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"db_press","name":"Dumbbell chest press","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Shoulder blades tucked into the bench.","swap":"Machine chest press"},{"id":"leg_curl","name":"Hamstring curl machine","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Slow on the way back.","swap":"Glute bridge"}]},{"id":"main_c","name":"Chunk C: shoulders and feet","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"face_pull","name":"Cable face pull","sets":2,"target":15,"unit":"reps","per_side":false,"cue":"Pull to eyebrows, thumbs point back.","swap":"Band face pull"},{"id":"calf_ball","name":"Calf raise, ball between heels","sets":2,"target":15,"unit":"reps","per_side":false,"cue":"Squeeze the ball, rise slowly.","swap":"Plain calf raise"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U","moves":[]}]},{"id":"POWER_B","name":"Power B: Hinge and Pull","type":"power","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"db_rdl","name":"Dumbbell Romanian deadlift","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Hips back, weights close to legs.","swap":"Cable pull-through"},{"id":"lat_pulldown","name":"Lat pulldown","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Pull elbows to back pockets.","swap":"Assisted pull-up"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"reverse_lunge","name":"Reverse lunge","sets":3,"target":8,"unit":"reps","per_side":true,"cue":"Step back, front heel stays down.","swap":"Low step-up"},{"id":"chest_row","name":"Chest-supported dumbbell row","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Chest on incline bench, no swinging.","swap":"Seated cable row"}]},{"id":"main_c","name":"Chunk C: shoulders and core","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"pull_apart","name":"Band pull-apart","sets":2,"target":15,"unit":"reps","per_side":false,"cue":"Ribs down, hands at chest height.","swap":"Reverse pec deck"},{"id":"suitcase_carry","name":"Suitcase carry, one dumbbell","sets":2,"target":20,"unit":"metres","per_side":true,"cue":"Walk tall, do not lean.","swap":"Side plank 20 sec / side"}]},{"id":"stretch","name":"Stretch Set L","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"L","moves":[]}]},{"id":"POWER_C","name":"Power C: Press and Pull","type":"power","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"leg_press","name":"Leg press","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Push through the whole foot.","swap":"Goblet squat"},{"id":"high_row","name":"Machine or cable high row","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Elbows wide, squeeze upper back.","swap":"Dumbbell row"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"hip_thrust","name":"Hip thrust","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Chin tucked, pause at the top.","swap":"Glute bridge"},{"id":"incline_pushup","name":"Incline push-up","sets":3,"target":8,"unit":"reps","per_side":false,"cue":"Hands on bench, body in one line.","swap":"Machine chest press"}]},{"id":"main_c","name":"Chunk C: shoulders and core","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"prone_y","name":"Prone Y raise on bench","sets":2,"target":10,"unit":"reps","per_side":false,"cue":"Thumbs up, tiny or no weight.","swap":"Wall slide"},{"id":"dead_bug","name":"Dead bug","sets":2,"target":8,"unit":"reps","per_side":true,"cue":"Low back stays on the floor.","swap":"Plank 20 sec"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U","moves":[]}]},{"id":"RUN","name":"Chase: Run and Walk","type":"cardio","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"brisk_walk","name":"Brisk walk","sets":1,"target":3,"unit":"min","per_side":false,"cue":"Arms swinging.","swap":"Easy bike"},{"id":"ankle_circles","name":"Ankle circles","sets":1,"target":10,"unit":"reps","per_side":true,"cue":"Slow, full circles.","swap":"Calf pumps"}]},{"id":"main_a","name":"Chunk A: first chase","kind":"main","minutes":8,"xp":20,"rounds":4,"rest_sec":0,"track":"ENGINE","moves":[{"id":"run_walk_1","name":"2-minute run and walk round","sets":4,"target":2,"unit":"min","per_side":false,"cue":"See the run levels below.","swap":"Incline walk or bike"}]},{"id":"main_b","name":"Chunk B: second chase","kind":"main","minutes":8,"xp":20,"rounds":4,"rest_sec":0,"track":"ENGINE","moves":[{"id":"run_walk_2","name":"2-minute run and walk round","sets":4,"target":2,"unit":"min","per_side":false,"cue":"Same level as Chunk A.","swap":"Incline walk or bike"}]},{"id":"main_c","name":"Chunk C: feet","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"ARCH","moves":[{"id":"slow_calf","name":"Slow calf raise","sets":2,"target":12,"unit":"reps","per_side":false,"cue":"2 seconds up, 2 seconds down.","swap":"Seated calf raise"},{"id":"balance_arch","name":"Single-leg balance","sets":2,"target":30,"unit":"sec","per_side":true,"cue":"Lift the arch, toes relaxed.","swap":"Fingertip on wall"}]},{"id":"stretch","name":"Stretch Set L","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"L","moves":[]}]},{"id":"HOP","name":"Channel Hop: Cardio Mix","type":"cardio","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":3,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_machine","name":"Any machine, easy pace","sets":1,"target":3,"unit":"min","per_side":false,"cue":"Can sing at this pace.","swap":"Walk outside"}]},{"id":"main_a","name":"Chunk A: channels 1 and 2","kind":"main","minutes":10,"xp":20,"rounds":2,"rest_sec":0,"track":"ENGINE","moves":[{"id":"channel_12","name":"Two different machines","sets":2,"target":5,"unit":"min","per_side":false,"cue":"Can talk, cannot sing.","swap":"Skipping or dancing"}]},{"id":"main_b","name":"Chunk B: channels 3 and 4","kind":"main","minutes":10,"xp":20,"rounds":2,"rest_sec":0,"track":"ENGINE","moves":[{"id":"channel_34","name":"Two more machines","sets":2,"target":5,"unit":"min","per_side":false,"cue":"Last minute of each: a bit faster.","swap":"Stairs or brisk walk"}]},{"id":"main_c","name":"Chunk C: shoulders","kind":"main","minutes":4,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"wall_slide","name":"Wall slide","sets":2,"target":10,"unit":"reps","per_side":false,"cue":"Forearms on wall, slide up slowly.","swap":"Floor angel"},{"id":"band_er","name":"Band external rotation","sets":2,"target":12,"unit":"reps","per_side":false,"cue":"Elbows at sides, turn hands out.","swap":"Band pull-apart"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U","moves":[]}]}],"side":[{"id":"WANDER","name":"Wander","type":"side","required":false,"xp_per_10_min":10,"clear_minutes":30,"clear_bonus":10,"max_xp":40},{"id":"REPAIR","name":"Repair","type":"side","required":false,"stretch_sets":["L","U"],"xp_per_set":15,"clear_bonus":10,"max_xp":40}],"daily_five":[{"id":"short_foot","name":"Short foot, both feet","sets":2,"target":10,"unit":"reps","per_side":false,"cue":"Pull ball of foot toward heel, hold 5 seconds, toes flat.","swap":"Towel scrunch"},{"id":"chin_tuck","name":"Chin tuck","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slide head straight back, hold 3 seconds.","swap":"Lying chin tuck"},{"id":"wall_angel","name":"Wall angel","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Back on wall, slow arms up and down.","swap":"Floor angel"},{"id":"door_pec","name":"Doorway chest stretch","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Forearm on frame, turn away gently.","swap":"Corner stretch"},{"id":"tooth_balance","name":"Single-leg balance, barefoot","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Arch lifted, near a wall.","swap":"Fingertip on wall"}],"stretch_sets":{"L":[{"id":"calf_straight","name":"Calf, back knee straight","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Heel down, lean into the wall.","swap":"Step calf stretch"},{"id":"calf_bent","name":"Calf, back knee bent","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Same position, bend the back knee.","swap":"Step calf stretch"},{"id":"hip_flexor","name":"Half-kneeling hip flexor","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Squeeze the back glute, stay tall.","swap":"Standing quad stretch"},{"id":"hamstring","name":"Hamstring, heel on low step","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Flat back, hinge forward.","swap":"Lying with strap"},{"id":"figure_four","name":"Lying figure four","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Ankle on knee, pull thigh in.","swap":"Seated figure four"}],"U":[{"id":"pec_doorway","name":"Doorway chest stretch","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Elbow at shoulder height.","swap":"Corner stretch"},{"id":"open_book","name":"Open book rotation","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"On your side, open the top arm.","swap":"Seated twist"},{"id":"lat_bench","name":"Lat stretch, hand on rack","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Sit hips back and away.","swap":"Child's pose reach"},{"id":"upper_trap","name":"Side neck stretch","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Ear to shoulder, no pulling.","swap":"Slow head turns"},{"id":"roller_ext","name":"Upper back over foam roller","sets":1,"target":60,"unit":"sec","per_side":false,"cue":"Ribs down, small movements.","swap":"Over a chair back"}]},"rules":{"mission_required_per_week":5,"max_cards_per_day":1,"gold_bonus":15,"half_chunk_xp":10,"finisher_xp":10,"level_up_xp":10,"daily_five_xp_per_move":3,"steps_per_5xp":2000,"steps_xp_cap":20,"twist_xp":5,"max_twists_per_day":2,"bored_cap_per_day":30,"coins_per_100_xp":1,"boss_win_coins":3,"shield_cap":2,"edit_window_hours":48},"finisher":{"machines":["bike","rower"],"hard_sec":20,"easy_sec":40,"rounds":4},"run_levels":[{"level":1,"run_sec":30,"walk_sec":90},{"level":2,"run_sec":45,"walk_sec":75},{"level":3,"run_sec":60,"walk_sec":60},{"level":4,"run_sec":75,"walk_sec":45}],"bosses":[{"week":1,"name":"The Sofa","hp":400},{"week":2,"name":"The Scroll","hp":500},{"week":3,"name":"The Slouch","hp":600},{"week":4,"name":"The Snooze (easy week)","hp":450}],"later_cycle_hp_bonus":100,"titles":[{"level":1,"title":"Rookie"},{"level":3,"title":"Regular"},{"level":5,"title":"Grinder"},{"level":8,"title":"Machine"},{"level":10,"title":"Legend"}],"fuel":[{"id":"protein","name":"Protein at 3 meals","xp":5},{"id":"plants","name":"Vegetables or fruit at 3 meals","xp":5},{"id":"drinks","name":"No sugary drinks or alcohol","xp":5},{"id":"sleep","name":"7 or more hours of sleep","xp":5}],"bored_bank":[{"id":"song_walk","name":"Walk for three songs","minutes":10,"xp":10,"where":"Anywhere"},{"id":"meal_walk","name":"Walk after a meal","minutes":10,"xp":10,"where":"Anywhere"},{"id":"call_pace","name":"Pace through a phone call","minutes":10,"xp":10,"where":"Anywhere"},{"id":"stairs","name":"Climb stairs at an easy pace","minutes":5,"xp":10,"where":"Home, work"},{"id":"show_stretch","name":"One stretch set while watching a show","minutes":5,"xp":10,"where":"Home"},{"id":"dance","name":"Dance to one full song","minutes":4,"xp":5,"where":"Home"},{"id":"ad_squats","name":"Squats, 2 × 15","minutes":3,"xp":5,"where":"Anywhere"},{"id":"kettle_calves","name":"Calf raises, 2 × 15, while the kettle boils","minutes":3,"xp":5,"where":"Home"},{"id":"towel_toes","name":"Towel scrunch, 2 × 10 each foot","minutes":3,"xp":5,"where":"Home"},{"id":"unhunch","name":"10 chin tucks and 10 shoulder blade squeezes","minutes":2,"xp":5,"where":"Desk"},{"id":"wall_push","name":"Wall push-ups, 2 × 12","minutes":3,"xp":5,"where":"Anywhere"},{"id":"bar_hang","name":"Bar hang, 3 × 15 sec, feet can touch","minutes":3,"xp":5,"where":"Gym"}],"twists":["Coin flip: heads you do Chunk A next, tails Chunk B","Mystery machine: number the free machines, roll for the next one","Slow motion: lower every rep for 3 seconds in the next round","DJ: a music genre you never play, for the next chunk","Clock guess: guess how long the next round takes, no rushing, win within 10 seconds","Swap shop: replace the next move with its swap"]};
+const GAME = {"missions":[{"id":"POWER_A","name":"Power A: Squat and Row","type":"power","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"goblet_squat","name":"Goblet squat","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Dumbbell at chest, whole foot on the floor.","swap":"Leg press"},{"id":"cable_row","name":"Seated cable row","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Pull to belly, hold 2 seconds.","swap":"Machine row"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"db_press","name":"Dumbbell chest press","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Shoulder blades tucked into the bench.","swap":"Machine chest press"},{"id":"leg_curl","name":"Hamstring curl machine","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Slow on the way back.","swap":"Glute bridge"}]},{"id":"main_c","name":"Chunk C: shoulders and feet","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"face_pull","name":"Cable face pull","sets":2,"target":15,"unit":"reps","per_side":false,"cue":"Pull to eyebrows, thumbs point back.","swap":"Band face pull"},{"id":"calf_ball","name":"Calf raise, ball between heels","sets":2,"target":15,"unit":"reps","per_side":false,"cue":"Squeeze the ball, rise slowly.","swap":"Plain calf raise"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U","moves":[]}]},{"id":"POWER_B","name":"Power B: Hinge and Pull","type":"power","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"db_rdl","name":"Dumbbell Romanian deadlift","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Hips back, weights close to legs.","swap":"Cable pull-through"},{"id":"lat_pulldown","name":"Lat pulldown","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Pull elbows to back pockets.","swap":"Assisted pull-up"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"reverse_lunge","name":"Reverse lunge","sets":3,"target":8,"unit":"reps","per_side":true,"cue":"Step back, front heel stays down.","swap":"Low step-up"},{"id":"chest_row","name":"Chest-supported dumbbell row","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Chest on incline bench, no swinging.","swap":"Seated cable row"}]},{"id":"main_c","name":"Chunk C: shoulders and core","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"pull_apart","name":"Band pull-apart","sets":2,"target":15,"unit":"reps","per_side":false,"cue":"Ribs down, hands at chest height.","swap":"Reverse pec deck"},{"id":"suitcase_carry","name":"Suitcase carry, one dumbbell","sets":2,"target":20,"unit":"metres","per_side":true,"cue":"Walk tall, do not lean.","swap":"Side plank 20 sec / side"}]},{"id":"stretch","name":"Stretch Set L","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"L","moves":[]}]},{"id":"POWER_C","name":"Power C: Press and Pull","type":"power","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"leg_press","name":"Leg press","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Push through the whole foot.","swap":"Goblet squat"},{"id":"high_row","name":"Machine or cable high row","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Elbows wide, squeeze upper back.","swap":"Dumbbell row"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"hip_thrust","name":"Hip thrust","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Chin tucked, pause at the top.","swap":"Glute bridge"},{"id":"incline_pushup","name":"Incline push-up","sets":3,"target":8,"unit":"reps","per_side":false,"cue":"Hands on bench, body in one line.","swap":"Machine chest press"}]},{"id":"main_c","name":"Chunk C: shoulders and core","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"prone_y","name":"Prone Y raise on bench","sets":2,"target":10,"unit":"reps","per_side":false,"cue":"Thumbs up, tiny or no weight.","swap":"Wall slide"},{"id":"dead_bug","name":"Dead bug","sets":2,"target":8,"unit":"reps","per_side":true,"cue":"Low back stays on the floor.","swap":"Plank 20 sec"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U","moves":[]}]},{"id":"RUN","name":"Chase: Run and Walk","type":"cardio","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"brisk_walk","name":"Brisk walk","sets":1,"target":3,"unit":"min","per_side":false,"cue":"Arms swinging.","swap":"Easy bike"},{"id":"ankle_circles","name":"Ankle circles","sets":1,"target":10,"unit":"reps","per_side":true,"cue":"Slow, full circles.","swap":"Calf pumps"}]},{"id":"main_a","name":"Chunk A: first chase","kind":"main","minutes":8,"xp":20,"rounds":4,"rest_sec":0,"track":"ENGINE","moves":[{"id":"run_walk_1","name":"2-minute run and walk round","sets":4,"target":2,"unit":"min","per_side":false,"cue":"See the run levels below.","swap":"Incline walk or bike"}]},{"id":"main_b","name":"Chunk B: second chase","kind":"main","minutes":8,"xp":20,"rounds":4,"rest_sec":0,"track":"ENGINE","moves":[{"id":"run_walk_2","name":"2-minute run and walk round","sets":4,"target":2,"unit":"min","per_side":false,"cue":"Same level as Chunk A.","swap":"Incline walk or bike"}]},{"id":"main_c","name":"Chunk C: feet","kind":"main","minutes":5,"xp":20,"rounds":2,"rest_sec":30,"track":"ARCH","moves":[{"id":"slow_calf","name":"Slow calf raise","sets":2,"target":12,"unit":"reps","per_side":false,"cue":"2 seconds up, 2 seconds down.","swap":"Seated calf raise"},{"id":"balance_arch","name":"Single-leg balance","sets":2,"target":30,"unit":"sec","per_side":true,"cue":"Lift the arch, toes relaxed.","swap":"Fingertip on wall"}]},{"id":"stretch","name":"Stretch Set L","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"L","moves":[]}]},{"id":"HOP","name":"Channel Hop: Cardio Mix","type":"cardio","required":true,"chunks":[{"id":"warmup","name":"Warm-up","kind":"warmup","minutes":3,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_machine","name":"Any machine, easy pace","sets":1,"target":3,"unit":"min","per_side":false,"cue":"Can sing at this pace.","swap":"Walk outside"}]},{"id":"main_a","name":"Chunk A: channels 1 and 2","kind":"main","minutes":10,"xp":20,"rounds":2,"rest_sec":0,"track":"ENGINE","moves":[{"id":"channel_12","name":"Two different machines","sets":2,"target":5,"unit":"min","per_side":false,"cue":"Can talk, cannot sing.","swap":"Skipping or dancing"}]},{"id":"main_b","name":"Chunk B: channels 3 and 4","kind":"main","minutes":10,"xp":20,"rounds":2,"rest_sec":0,"track":"ENGINE","moves":[{"id":"channel_34","name":"Two more machines","sets":2,"target":5,"unit":"min","per_side":false,"cue":"Last minute of each: a bit faster.","swap":"Stairs or brisk walk"}]},{"id":"main_c","name":"Chunk C: shoulders","kind":"main","minutes":4,"xp":20,"rounds":2,"rest_sec":30,"track":"POSTURE","moves":[{"id":"wall_slide","name":"Wall slide","sets":2,"target":10,"unit":"reps","per_side":false,"cue":"Forearms on wall, slide up slowly.","swap":"Floor angel"},{"id":"band_er","name":"Band external rotation","sets":2,"target":12,"unit":"reps","per_side":false,"cue":"Elbows at sides, turn hands out.","swap":"Band pull-apart"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U","moves":[]}]}],"ppl":[{"id":"PUSH_A","name":"Day 1: Push A","type":"power","mode":"ppl","day":1,"warmup_set":"UPPER","cardio":"Incline walk, brisk","chunks":[{"id":"warmup","name":"Warm-up: upper body","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"arm_circles","name":"Arm circles","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Big and slow, each direction.","swap":"Shoulder rolls"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Wall slide"},{"id":"warm_wall_push","name":"Wall push-up","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow, body in one line.","swap":"Incline push-up"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"db_press","name":"Dumbbell chest press","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Shoulder blades tucked into the bench.","swap":"Machine chest press"},{"id":"lateral_raise","name":"Lateral raise","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Light weight, lift to shoulder height.","swap":"Cable lateral raise"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"incline_press","name":"Incline machine press","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Ribs down, press up smoothly.","swap":"Incline dumbbell press"},{"id":"pushdown","name":"Triceps pushdown","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Elbows stay at your sides.","swap":"Close-hand wall push-up"}]},{"id":"main_c","name":"Chunk C: shoulders","kind":"main","minutes":6,"xp":20,"rounds":3,"rest_sec":30,"track":"POSTURE","moves":[{"id":"face_pull","name":"Cable face pull","sets":3,"target":15,"unit":"reps","per_side":false,"cue":"Pull to eyebrows, thumbs point back.","swap":"Band face pull"},{"id":"pushup_plus","name":"Push-up plus on a bench","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"At the top, push the bench away.","swap":"Wall push-up plus"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U"}]},{"id":"PULL_A","name":"Day 2: Pull A","type":"power","mode":"ppl","day":2,"warmup_set":"UPPER","cardio":"Bike, steady","chunks":[{"id":"warmup","name":"Warm-up: upper body","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"arm_circles","name":"Arm circles","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Big and slow, each direction.","swap":"Shoulder rolls"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Wall slide"},{"id":"warm_wall_push","name":"Wall push-up","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow, body in one line.","swap":"Incline push-up"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"lat_pulldown","name":"Lat pulldown","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Pull elbows to back pockets.","swap":"Assisted pull-up"},{"id":"pallof","name":"Pallof press","sets":3,"target":10,"unit":"reps","per_side":true,"cue":"Press out, do not let it twist you.","swap":"Plank 20 sec"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"cable_row","name":"Seated cable row","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Pull to belly, hold 2 seconds.","swap":"Machine row"},{"id":"db_curl","name":"Dumbbell curl","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"No swinging, slow down.","swap":"Cable curl"}]},{"id":"main_c","name":"Chunk C: shoulders","kind":"main","minutes":6,"xp":20,"rounds":3,"rest_sec":30,"track":"POSTURE","moves":[{"id":"reverse_pec","name":"Reverse pec deck","sets":3,"target":15,"unit":"reps","per_side":false,"cue":"Lead with the elbows.","swap":"Band pull-apart"},{"id":"band_er","name":"Band external rotation","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Elbows at sides, turn hands out.","swap":"Cable rotation"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U"}]},{"id":"LEGS_A","name":"Day 3: Legs A","type":"power","mode":"ppl","day":3,"warmup_set":"LOWER","cardio":"Easy walk","chunks":[{"id":"warmup","name":"Warm-up: legs","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"goblet_squat","name":"Goblet squat","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Dumbbell at chest, whole foot on the floor.","swap":"Hack squat machine"},{"id":"leg_curl","name":"Hamstring curl machine","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Slow on the way back.","swap":"Glute bridge"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"leg_press","name":"Leg press","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Push through the whole foot.","swap":"Low step-up"},{"id":"back_ext","name":"Back extension","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Squeeze glutes, stop in a straight line.","swap":"Bird dog"}]},{"id":"main_c","name":"Chunk C: feet","kind":"main","minutes":6,"xp":20,"rounds":3,"rest_sec":30,"track":"ARCH","moves":[{"id":"calf_ball","name":"Calf raise, ball between heels","sets":3,"target":15,"unit":"reps","per_side":false,"cue":"Squeeze the ball, rise slowly.","swap":"Plain calf raise"},{"id":"balance_arch","name":"Single-leg balance","sets":3,"target":20,"unit":"sec","per_side":true,"cue":"Lift the arch, toes relaxed.","swap":"Fingertip on wall"}]},{"id":"stretch","name":"Stretch Set L","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"L"}]},{"id":"PUSH_B","name":"Day 4: Push B","type":"power","mode":"ppl","day":4,"warmup_set":"UPPER","cardio":"Run and walk, 5 rounds","chunks":[{"id":"warmup","name":"Warm-up: upper body","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"arm_circles","name":"Arm circles","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Big and slow, each direction.","swap":"Shoulder rolls"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Wall slide"},{"id":"warm_wall_push","name":"Wall push-up","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow, body in one line.","swap":"Incline push-up"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"db_shoulder","name":"Seated dumbbell shoulder press","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Palms face each other, back supported.","swap":"Landmine press"},{"id":"cable_fly","name":"Cable chest fly","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Soft elbows, stop level with chest.","swap":"Pec deck"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"machine_press","name":"Machine chest press","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Shoulder blades stay back.","swap":"Incline push-up"},{"id":"rope_ext","name":"Overhead rope extension","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Elbows point forward, ribs down.","swap":"Triceps pushdown"}]},{"id":"main_c","name":"Chunk C: shoulders","kind":"main","minutes":6,"xp":20,"rounds":3,"rest_sec":30,"track":"POSTURE","moves":[{"id":"pull_apart","name":"Band pull-apart","sets":3,"target":15,"unit":"reps","per_side":false,"cue":"Ribs down, hands at chest height.","swap":"Reverse pec deck"},{"id":"wall_slide","name":"Wall slide","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Forearms on wall, slide up slowly.","swap":"Floor angel"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U"}]},{"id":"PULL_B","name":"Day 5: Pull B","type":"power","mode":"ppl","day":5,"warmup_set":"UPPER","cardio":"Rower or elliptical","chunks":[{"id":"warmup","name":"Warm-up: upper body","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"arm_circles","name":"Arm circles","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Big and slow, each direction.","swap":"Shoulder rolls"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Wall slide"},{"id":"warm_wall_push","name":"Wall push-up","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow, body in one line.","swap":"Incline push-up"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"chest_row","name":"Chest-supported dumbbell row","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Chest on incline bench, no swinging.","swap":"Machine row"},{"id":"suitcase_carry","name":"Suitcase carry, one dumbbell","sets":3,"target":20,"unit":"metres","per_side":true,"cue":"Walk tall, do not lean.","swap":"Side plank 20 sec"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"assist_pullup","name":"Assisted pull-up","sets":3,"target":8,"unit":"reps","per_side":false,"cue":"Start by pulling shoulders down.","swap":"Close-grip pulldown"},{"id":"hammer_curl","name":"Hammer curl","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Thumbs up, elbows still.","swap":"Rope curl"}]},{"id":"main_c","name":"Chunk C: shoulders","kind":"main","minutes":6,"xp":20,"rounds":3,"rest_sec":30,"track":"POSTURE","moves":[{"id":"prone_y","name":"Prone Y raise on bench","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Thumbs up, tiny or no weight.","swap":"Wall slide"},{"id":"face_pull","name":"Cable face pull","sets":3,"target":15,"unit":"reps","per_side":false,"cue":"Pull to eyebrows, thumbs point back.","swap":"Band face pull"}]},{"id":"stretch","name":"Stretch Set U","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"U"}]},{"id":"LEGS_B","name":"Day 6: Legs B","type":"power","mode":"ppl","day":6,"warmup_set":"LOWER","cardio":"Easy walk","chunks":[{"id":"warmup","name":"Warm-up: legs","kind":"warmup","minutes":4,"xp":10,"rounds":1,"rest_sec":0,"track":"MOBILITY","moves":[{"id":"easy_cardio","name":"Brisk walk or easy bike","sets":1,"target":2,"unit":"min","per_side":false,"cue":"Just get warm.","swap":"Any machine"},{"id":"warm_pull_apart","name":"Band pull-apart","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Arms straight, squeeze shoulder blades.","swap":"Arm circles"},{"id":"warm_squat","name":"Bodyweight squat","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slow down, easy up.","swap":"Sit to stand"},{"id":"warm_hinge","name":"Hip hinge, hands on hips","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Push hips back, flat back.","swap":"Glute bridge"}]},{"id":"main_a","name":"Chunk A","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"db_rdl","name":"Dumbbell Romanian deadlift","sets":3,"target":10,"unit":"reps","per_side":false,"cue":"Hips back, weights close to legs.","swap":"Cable pull-through"},{"id":"dead_bug","name":"Dead bug","sets":3,"target":8,"unit":"reps","per_side":true,"cue":"Low back stays on the floor.","swap":"Plank 20 sec"}]},{"id":"main_b","name":"Chunk B","kind":"main","minutes":8,"xp":20,"rounds":3,"rest_sec":45,"track":"STRENGTH","moves":[{"id":"hip_thrust","name":"Hip thrust","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Chin tucked, pause at the top.","swap":"Glute bridge"},{"id":"step_up","name":"Low step-up","sets":3,"target":8,"unit":"reps","per_side":true,"cue":"Whole foot on the step, slow down.","swap":"Reverse lunge"}]},{"id":"main_c","name":"Chunk C: feet","kind":"main","minutes":6,"xp":20,"rounds":3,"rest_sec":30,"track":"ARCH","moves":[{"id":"bent_calf","name":"Bent-knee calf raise","sets":3,"target":15,"unit":"reps","per_side":false,"cue":"Knees stay bent, rise slowly.","swap":"Seated calf raise"},{"id":"tib_raise","name":"Toe raise, back on wall","sets":3,"target":12,"unit":"reps","per_side":false,"cue":"Heels down, lift the toes.","swap":"Seated toe raise"}]},{"id":"stretch","name":"Stretch Set L","kind":"stretch","minutes":5,"xp":15,"rounds":1,"rest_sec":0,"track":"MOBILITY","stretch_set":"L"}]}],"side":[{"id":"WANDER","name":"Wander","type":"side","required":false,"xp_per_10_min":10,"clear_minutes":30,"clear_bonus":10,"max_xp":40},{"id":"REPAIR","name":"Repair","type":"side","required":false,"stretch_sets":["L","U"],"xp_per_set":15,"clear_bonus":10,"max_xp":40}],"daily_five":[{"id":"short_foot","name":"Short foot, both feet","sets":2,"target":10,"unit":"reps","per_side":false,"cue":"Pull ball of foot toward heel, hold 5 seconds, toes flat.","swap":"Towel scrunch"},{"id":"chin_tuck","name":"Chin tuck","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Slide head straight back, hold 3 seconds.","swap":"Lying chin tuck"},{"id":"wall_angel","name":"Wall angel","sets":1,"target":10,"unit":"reps","per_side":false,"cue":"Back on wall, slow arms up and down.","swap":"Floor angel"},{"id":"door_pec","name":"Doorway chest stretch","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Forearm on frame, turn away gently.","swap":"Corner stretch"},{"id":"tooth_balance","name":"Single-leg balance, barefoot","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Arch lifted, near a wall.","swap":"Fingertip on wall"}],"stretch_sets":{"L":[{"id":"calf_straight","name":"Calf, back knee straight","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Heel down, lean into the wall.","swap":"Step calf stretch"},{"id":"calf_bent","name":"Calf, back knee bent","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Same position, bend the back knee.","swap":"Step calf stretch"},{"id":"hip_flexor","name":"Half-kneeling hip flexor","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Squeeze the back glute, stay tall.","swap":"Standing quad stretch"},{"id":"hamstring","name":"Hamstring, heel on low step","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Flat back, hinge forward.","swap":"Lying with strap"},{"id":"figure_four","name":"Lying figure four","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Ankle on knee, pull thigh in.","swap":"Seated figure four"}],"U":[{"id":"pec_doorway","name":"Doorway chest stretch","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Elbow at shoulder height.","swap":"Corner stretch"},{"id":"open_book","name":"Open book rotation","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"On your side, open the top arm.","swap":"Seated twist"},{"id":"lat_bench","name":"Lat stretch, hand on rack","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Sit hips back and away.","swap":"Child's pose reach"},{"id":"upper_trap","name":"Side neck stretch","sets":1,"target":30,"unit":"sec","per_side":true,"cue":"Ear to shoulder, no pulling.","swap":"Slow head turns"},{"id":"roller_ext","name":"Upper back over foam roller","sets":1,"target":60,"unit":"sec","per_side":false,"cue":"Ribs down, small movements.","swap":"Over a chair back"}]},"rules":{"mission_required_per_week":5,"ppl_sessions_per_week":6,"ppl_cardio_minutes":10,"max_cards_per_day":1,"gold_bonus":15,"half_chunk_xp":10,"finisher_xp":10,"level_up_xp":10,"daily_five_xp_per_move":3,"steps_per_5xp":2000,"steps_xp_cap":20,"twist_xp":5,"max_twists_per_day":2,"bored_cap_per_day":30,"coins_per_100_xp":1,"boss_win_coins":3,"shield_cap":2,"edit_window_hours":48},"finisher":{"machines":["bike","rower"],"hard_sec":20,"easy_sec":40,"rounds":4},"run_levels":[{"level":1,"run_sec":30,"walk_sec":90},{"level":2,"run_sec":45,"walk_sec":75},{"level":3,"run_sec":60,"walk_sec":60},{"level":4,"run_sec":75,"walk_sec":45}],"bosses":[{"week":1,"name":"The Sofa","hp":400},{"week":2,"name":"The Scroll","hp":500},{"week":3,"name":"The Slouch","hp":600},{"week":4,"name":"The Snooze (easy week)","hp":450}],"later_cycle_hp_bonus":100,"titles":[{"level":1,"title":"Rookie"},{"level":3,"title":"Regular"},{"level":5,"title":"Grinder"},{"level":8,"title":"Machine"},{"level":10,"title":"Legend"}],"fuel":[{"id":"protein","name":"Protein at 3 meals","xp":5},{"id":"plants","name":"Vegetables or fruit at 3 meals","xp":5},{"id":"drinks","name":"No sugary drinks or alcohol","xp":5},{"id":"sleep","name":"7 or more hours of sleep","xp":5}],"bored_bank":[{"id":"song_walk","name":"Walk for three songs","minutes":10,"xp":10,"where":"Anywhere"},{"id":"meal_walk","name":"Walk after a meal","minutes":10,"xp":10,"where":"Anywhere"},{"id":"call_pace","name":"Pace through a phone call","minutes":10,"xp":10,"where":"Anywhere"},{"id":"stairs","name":"Climb stairs at an easy pace","minutes":5,"xp":10,"where":"Home, work"},{"id":"show_stretch","name":"One stretch set while watching a show","minutes":5,"xp":10,"where":"Home"},{"id":"dance","name":"Dance to one full song","minutes":4,"xp":5,"where":"Home"},{"id":"ad_squats","name":"Squats, 2 × 15","minutes":3,"xp":5,"where":"Anywhere"},{"id":"kettle_calves","name":"Calf raises, 2 × 15, while the kettle boils","minutes":3,"xp":5,"where":"Home"},{"id":"towel_toes","name":"Towel scrunch, 2 × 10 each foot","minutes":3,"xp":5,"where":"Home"},{"id":"unhunch","name":"10 chin tucks and 10 shoulder blade squeezes","minutes":2,"xp":5,"where":"Desk"},{"id":"wall_push","name":"Wall push-ups, 2 × 12","minutes":3,"xp":5,"where":"Anywhere"},{"id":"bar_hang","name":"Bar hang, 3 × 15 sec, feet can touch","minutes":3,"xp":5,"where":"Gym"}],"twists":["Coin flip: heads you do Chunk A next, tails Chunk B","Mystery machine: number the free machines, roll for the next one","Slow motion: lower every rep for 3 seconds in the next round","DJ: a music genre you never play, for the next chunk","Clock guess: guess how long the next round takes, no rushing, win within 10 seconds","Swap shop: replace the next move with its swap"]};
 // Rules engine. Pure functions: log in, XP, medals, weeks and levels out. No DOM, no clock.
 
 const RULES = GAME.rules;
@@ -302,7 +313,7 @@ function startOfWeek(d, weekStart = 'MON') {
 function newState() {
   return {
     profile: {
-      name: '', week_start: 'MON', units: 'kg',
+      name: '', mode: 'DECK', mode_next: null, week_start: 'MON', units: 'kg',
       equipment: ['dumbbells', 'cables', 'bench', 'bike'], pain_flags: [], run_level: 1,
     },
     days: [], checks: [], rewards: [], coins_spent: 0, pauses: [],
@@ -314,12 +325,16 @@ const newDay = (date) => ({
   side_minutes: 0, stretch_sets: [], daily_five: [], steps: 0, fuel: [], bored: [], twists: 0,
 });
 
-const cardById = (id) => GAME.missions.find((m) => m.id === id) ?? GAME.side.find((m) => m.id === id);
+const cardById = (id) => [...GAME.missions, ...GAME.ppl, ...GAME.side].find((m) => m.id === id);
+const cardsFor = (mode) => (mode === 'PPL' ? GAME.ppl : GAME.missions);
 const dayOf = (state, date) => state.days.find((d) => d.date === date);
 const isPaused = (state, date) =>
   state.pauses.some((p) => p.from <= date && (p.to == null || date <= p.to));
 
 /* ---------- scoring one day ---------- */
+
+// The day after Power, a Deck Power card stops at Bronze. PPL sessions never do: the split rests the muscles.
+const bronzeLimit = (card, powerYesterday) => Boolean(powerYesterday && card.type === 'power' && card.mode !== 'ppl');
 
 // Chunks that may score. After a Power day, a Power card keeps only its best main chunk.
 function scoringChunks(day, backToBack) {
@@ -347,7 +362,7 @@ function scoreMission(day, { backToBack = false } = {}) {
     return out;
   }
 
-  const limited = backToBack && card.type === 'power';
+  const limited = bronzeLimit(card, backToBack);
   const chunks = scoringChunks(day, limited);
   if (chunks.warmup !== 'full') return out; // warm-up lock
   let mains = 0;
@@ -512,12 +527,33 @@ function calculate(state, today) {
   }
 
   return {
-    byDate, weeks, week: weeks.at(-1), lifetime, tracks, bossWins: wins,
+    byDate, weeks, week: weeks.at(-1), mode: modeIn(state, weeks.at(-1)), lifetime, tracks, bossWins: wins,
     streak: run.streak, shields: run.shields,
     coins: coinsFor(lifetime, wins, state.coins_spent),
     ...levelFor(lifetime),
   };
 }
+
+/* ---------- mode ---------- */
+
+// A change made after the week's first session waits in mode_next for a later week.
+function modeIn(state, week) {
+  const { mode = 'DECK', mode_next: next } = state.profile;
+  return next && week.start > next.after ? next.mode : mode;
+}
+
+const missionStarted = (day) => Boolean(cardById(day.card)?.chunks) && Object.keys(day.chunks).length + day.sets.length > 0;
+const weekStarted = (state, week) => state.days.some((d) => d.date >= week.start && d.date <= week.end && missionStarted(d));
+
+function setMode(state, today, mode) {
+  const { week, mode: current } = calculate(state, today);
+  const wait = mode !== current && weekStarted(state, week);
+  state.profile.mode = wait ? current : mode;
+  state.profile.mode_next = wait ? { mode, after: week.start } : null;
+}
+
+// PPL has one open session: the first unplayed one this week.
+const nextSession = (week) => GAME.ppl.find((s) => !week.played[s.id]) ?? null;
 
 /* ---------- playing ---------- */
 
@@ -531,12 +567,30 @@ const roundsFor = (card, chunk, easyWeek) =>
 
 const movesFor = (chunk) => (chunk.stretch_set ? GAME.stretch_sets[chunk.stretch_set] : chunk.moves);
 
+// The optional extra on a weights card, shaped like a chunk so the Workout screen can play it.
+function finisherFor(card) {
+  if (card.type !== 'power') return null;
+  if (card.mode === 'ppl') {
+    const minutes = GAME.rules.ppl_cardio_minutes;
+    const run = card.cardio.startsWith('Run');
+    return { id: 'finisher', name: 'Cardio', kind: 'finisher', minutes, xp: RULES.finisher_xp, rounds: 1, rest_sec: 0,
+      moves: [{ id: 'finisher', name: card.cardio, target: minutes, unit: 'min', cue: 'After the weights. Optional.', run, swap: run ? 'Bike' : null }] };
+  }
+  const f = GAME.finisher;
+  return { id: 'finisher', name: 'Finisher', kind: 'finisher', minutes: (f.rounds * (f.hard_sec + f.easy_sec)) / 60, xp: RULES.finisher_xp, rounds: f.rounds, rest_sec: 0,
+    moves: [{ id: 'finisher', name: 'Bike or rower', target: f.hard_sec, unit: 'sec hard', cue: `Then ${f.easy_sec} sec easy. Skip it if you slept badly.`, swap: null }] };
+}
+
+// Opens at Bronze, once per card.
+const finisherOpen = (card, day, powerYesterday) =>
+  card.type === 'power' && !day.finisher && !bronzeLimit(card, powerYesterday) && scoreMission(day).played;
+
 // open | done | half | locked (warm-up first) | rest (back-to-back Power limit)
 function chunkStatus(card, chunk, day, backToBack) {
   const status = day?.chunks[chunk.id];
   if (status === 'full') return 'done';
   const otherMain = card.chunks.some((c) => c.kind === 'main' && c.id !== chunk.id && day?.chunks[c.id]);
-  if (backToBack && card.type === 'power' && chunk.kind === 'main' && otherMain) return 'rest';
+  if (bronzeLimit(card, backToBack) && chunk.kind === 'main' && otherMain) return 'rest';
   if (status === 'half') return 'half';
   if (chunk.kind !== 'warmup' && day?.chunks.warmup !== 'full') return 'locked';
   return 'open';
@@ -551,7 +605,11 @@ const earnedLevelUp = (move, rounds, reps) =>
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 
 function suggestMission(state, today, { rng = Math.random, exclude = null } = {}) {
-  const { week } = calculate(state, today);
+  const { week, mode } = calculate(state, today);
+  if (mode === 'PPL') {
+    const next = nextSession(week);
+    return next && { card: next.id, cap: null, reason: null };
+  }
   const left = GAME.missions.filter((m) => !week.played[m.id]);
   if (!left.length) return null;
   const draw = (list) => {
@@ -597,6 +655,7 @@ function write(key, value) {
   }
 }
 const log = load(LOG_KEY, newState());
+log.profile = { ...newState().profile, ...log.profile }; // logs saved before Mode 2 have no mode
 const ui = load(UI_KEY, { screen: 'home', energy: null, offer: null, plan: null, chunk: null, open: null, rest: null, justBanked: null, reps: null, date: null });
 const save = () => { write(LOG_KEY, log); write(UI_KEY, ui); };
 
@@ -613,9 +672,10 @@ const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) :
 
 // Moves that are normally loaded, so they get a weight stepper.
 const LOADED = new Set(['goblet_squat', 'cable_row', 'db_press', 'leg_curl', 'face_pull', 'db_rdl', 'lat_pulldown',
-  'reverse_lunge', 'chest_row', 'suitcase_carry', 'leg_press', 'high_row', 'hip_thrust']);
+  'reverse_lunge', 'chest_row', 'suitcase_carry', 'leg_press', 'high_row', 'hip_thrust', 'lateral_raise', 'incline_press',
+  'pushdown', 'pallof', 'db_curl', 'reverse_pec', 'db_shoulder', 'cable_fly', 'machine_press', 'rope_ext', 'hammer_curl', 'step_up']);
 const LEG_PAIN = ['foot', 'shin', 'knee'];
-const isRun = (move) => move.id.startsWith('run_walk');
+const isRun = (move) => move.run || move.id.startsWith('run_walk');
 const needsNoRun = () => LEG_PAIN.some((p) => log.profile.pain_flags.includes(p));
 
 const isSwapped = (day, move) => Boolean(day.swaps[move.id]) || (isRun(move) && needsNoRun());
@@ -643,8 +703,9 @@ const weightStep = () => (log.profile.units === 'lb' ? 5 / LB : 2.5);
 
 // The chunk being played, and the next set in it. Both are read from the log, so a closed app resumes exactly.
 function position(day, card, easy) {
-  const chunk = card.chunks.find((c) => c.id === ui.chunk);
-  if (!chunk || day.chunks[chunk.id] === 'full') return null;
+  const extra = ui.chunk === 'finisher';
+  const chunk = extra ? finisherFor(card) : card.chunks.find((c) => c.id === ui.chunk);
+  if (!chunk || (extra ? !finisherOpen(card, day, powerYesterday()) : day.chunks[chunk.id] === 'full')) return null;
   const moves = movesFor(chunk);
   const rounds = roundsFor(card, chunk, easy);
   for (let round = 0; round < rounds; round++) {
@@ -653,13 +714,18 @@ function position(day, card, easy) {
   }
   return { chunk, moves, rounds, round: rounds - 1, i: moves.length - 1, move: moves.at(-1) };
 }
-const isLimited = (card) => card.type === 'power' && powerPlayedOn(log, addDays(today(), -1));
+const powerYesterday = () => powerPlayedOn(log, addDays(today(), -1));
+const isLimited = (card) => bronzeLimit(card, powerYesterday());
 
 /* ---------- shared bits ---------- */
 
 const TYPE_LABEL = { power: 'Weights', cardio: 'Cardio' };
-const shortName = (card) => card.name.split(':')[0];
-const subName = (card) => card.name.split(': ')[1];
+// Deck cards read "Power A: Squat and Row", PPL sessions "Day 1: Push A".
+const FOCUS = { PUSH_A: 'Chest, shoulders, triceps', PULL_A: 'Back, biceps, core', LEGS_A: 'Squat pattern, feet', PUSH_B: 'Shoulders, chest, triceps', PULL_B: 'Back, biceps, core', LEGS_B: 'Hinge pattern, feet' };
+const shortName = (card) => card.name.split(': ')[card.mode === 'ppl' ? 1 : 0];
+const subName = (card) => FOCUS[card.id] ?? card.name.split(': ')[1];
+const MODE_NAME = { DECK: 'the Deck', PPL: 'Push Pull Legs' };
+const longDate = (d) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 const SLOT_LABEL = { warmup: 'Warm', main_a: 'A', main_b: 'B', main_c: 'C', stretch: 'Stretch' };
 const TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6L13.5 4" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
 
@@ -685,7 +751,7 @@ const PLAN = {
 };
 
 const openCard = (day) => (day.card && Object.keys(day.chunks).length + day.sets.length > 0 ? cardById(day.card) : null);
-const canContinue = (day, card) => card.chunks?.some((c) => ['open', 'half'].includes(chunkStatus(card, c, day, isLimited(card))) && day.chunks[c.id] !== 'half');
+const canContinue = (day, card) => finisherOpen(card, day, powerYesterday()) || card.chunks?.some((c) => ['open', 'half'].includes(chunkStatus(card, c, day, isLimited(card))) && day.chunks[c.id] !== 'half');
 
 function makeOffer(energy, exclude) {
   if (energy === 'quick') {
@@ -727,7 +793,10 @@ function offerCard(day, score) {
     if (canContinue(day, running)) return missionCard(running, day, score, e, true);
     return card(running.type, shortName(running), `${score.mission} XP`, 'Today’s card is banked', 'One card a day. The small stuff below still scores.');
   }
-  if (!ui.offer?.card) return card('side', 'This week', '5 of 5', 'All 5 missions played', 'The deck is clear until your week ends. The small stuff below still scores.');
+  if (!ui.offer?.card) {
+    const n = cardsFor(calculate(log, today()).mode).length;
+    return card('side', 'This week', `${n} of ${n}`, `All ${n} ${n === 6 ? 'sessions' : 'missions'} played`, 'Nothing left to play until your week ends. The small stuff below still scores.');
+  }
   return missionCard(cardById(ui.offer.card), day, score, e, false);
 }
 
@@ -746,11 +815,12 @@ function missionCard(mission, day, score, energy, running) {
   }
   const wanted = plan.take === 3 ? mission.chunks : mission.chunks.filter((c) => c.kind !== 'stretch').slice(0, 1 + plan.take);
   const minutes = wanted.reduce((s, c) => s + c.minutes, 0);
-  const sub = ui.offer?.reason ?? subName(mission);
+  const ppl = mission.mode === 'ppl';
+  const sub = ui.offer?.reason ?? (ppl ? `Next in order. ${subName(mission)}.` : subName(mission));
   return card(mission.type, TYPE_LABEL[mission.type], `${minutes} min, ${plan.xp} XP`, shortName(mission), sub, `
     <ul class="stack">${wanted.map((c) => `<li><span>${movesLine(c, day)}</span><b>${c.minutes} min</b></li>`).join('')}</ul>
     <button class="btn btn-card" data-act="start" data-arg="${mission.id}">Start for ${plan.label}</button>
-    <button class="btn-ghost" data-act="redraw">Draw another</button>`);
+    ${ppl ? '' : '<button class="btn-ghost" data-act="redraw">Draw another</button>'}`);
 }
 
 function movesLine(chunk, day) {
@@ -780,11 +850,16 @@ function bossPanel(calc) {
   const line = w.won ? 'Beaten. Take the win.'
     : w.hpLeft === 0 ? `Out of HP. ${need - w.missions} more ${need - w.missions === 1 ? 'mission' : 'missions'} to finish it.`
       : `${fmt(w.hpLeft)} of ${fmt(w.boss.hp)} HP left`;
-  const end = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${w.end}T00:00:00Z`));
-  const minis = GAME.missions.map((m) => {
+  const ppl = calc.mode === 'PPL';
+  const next = ppl ? nextSession(w) : null;
+  const minis = cardsFor(calc.mode).map((m) => {
     const p = w.played[m.id];
-    return `<li class="mini type-${m.type}${p ? ' played' : ''}"><span>${shortName(m).replace('Channel Hop', 'Hop')}</span><small>${p ? cap(p.medal) : TYPE_LABEL[m.type]}</small></li>`;
+    const note = p ? cap(p.medal) : m === next ? 'Next' : ppl ? `Day ${m.day}` : TYPE_LABEL[m.type];
+    return `<li class="mini type-${m.type}${p ? ' played' : ''}${m === next ? ' next' : ''}"><span>${shortName(m).replace('Channel Hop', 'Hop')}</span><small>${note}</small></li>`;
   }).join('');
+  const count = ppl ? `${w.missions} of 6 played, need ${need}` : `${Math.min(w.missions, need)} of ${need} missions played`;
+  const queued = log.profile.mode_next && log.profile.mode_next.after === w.start;
+  const mode = queued ? `${cap(MODE_NAME[log.profile.mode_next.mode])} starts ${longDate(addDays(w.end, 1))}` : `Playing ${MODE_NAME[calc.mode]}`;
   return `<section>
     <div class="boss">
       <div class="boss-text"><p class="muted">Week ${w.n} boss</p><h2>${w.boss.name.replace(' (easy week)', '')}</h2><p>${line}</p></div>
@@ -792,8 +867,9 @@ function bossPanel(calc) {
       <div class="hp" role="meter" aria-label="Boss HP" aria-valuemin="0" aria-valuemax="${w.boss.hp}" aria-valuenow="${w.hpLeft}"><i data-grow="hp" style="width:${(100 * w.hpLeft) / w.boss.hp}%"></i></div>
     </div>
     <div class="hand">
-      <div class="hand-head"><span>${Math.min(w.missions, need)} of ${need} missions played</span><span class="muted">until ${end}</span></div>
-      <ul>${minis}</ul>
+      <div class="hand-head"><span>${count}</span><span class="muted">until ${longDate(w.end)}</span></div>
+      <ul class="${ppl ? 'ppl' : 'deck'}">${minis}</ul>
+      <button class="mode-btn" data-act="modes"><span>${mode}</span><u>Change</u></button>
     </div>
   </section>`;
 }
@@ -844,7 +920,7 @@ function home() {
 /* ---------- Workout ---------- */
 
 const planReached = (medal) => MEDAL_RANK[medal] >= MEDAL_RANK[ui.plan ?? 'gold'];
-const minutesBanked = (card, day) => card.chunks.reduce((s, c) => s + (day.chunks[c.id] === 'full' ? c.minutes : 0), 0);
+const minutesBanked = (card, day) => card.chunks.reduce((s, c) => s + (day.chunks[c.id] === 'full' ? c.minutes : 0), day.finisher ? finisherFor(card).minutes : 0);
 
 function workout() {
   const day = peekToday();
@@ -872,7 +948,7 @@ function playing(day, mission, pos) {
   const { chunk, moves, rounds, round, i, move } = pos;
   const started = moves.some((m) => repsDone(day, m) > 0);
   const pips = `<span class="pips" aria-hidden="true">${Array.from({ length: rounds }, (_, r) => `<i class="${r < round ? 'on' : ''}"></i>`).join('')}</span>`;
-  const head = `<div class="card-top"><span class="round">${rounds > 1 ? `Round ${round + 1} of ${rounds} ${pips}` : `${i + 1} of ${moves.length}`}</span>
+  const head = `<div class="card-top"><span class="round">${rounds > 1 ? `Round ${round + 1} of ${rounds} ${pips}` : moves.length > 1 ? `${i + 1} of ${moves.length}` : chunk.name.split(':')[0]}</span>
     ${started ? '<button class="undo" data-act="undo">Undo</button>' : `<span>${chunk.minutes} min</span>`}</div>`;
   const resting = ui.rest && ui.rest.end > Date.now();
   const queue = moves.length > 1 ? `<ul class="queue">${moves.map((m, k) => {
@@ -913,7 +989,7 @@ const currentWeight = (day, move) => (ui.kg?.move === move.id ? ui.kg.n : setsOf
 
 function praise(mission, day, score, reached) {
   const minutes = minutesBanked(mission, day);
-  if (score.medal === 'gold') return ['Whole card, banked', `${minutes} minutes. Nothing left to do here.`];
+  if (score.medal === 'gold') return ['Whole card, banked', `${minutes} minutes. ${finisherOpen(mission, day, powerYesterday()) ? 'The rest is optional.' : 'Nothing left to do here.'}`];
   if (reached) return [`${minutes} minutes banked. Go home.`, 'Or stay for one more. Your call.'];
   if (day.chunks.warmup && !score.played) return ['Warm-up is in', 'One main chunk from here makes it a played mission.'];
   return ['That one is yours for good', `${minutes} minutes so far.`];
@@ -929,6 +1005,7 @@ function between(day, mission, score, easy) {
   const nameOf = (c) => c.name.split(':')[0];
   const goHome = reached || !next;
   const rest = goHome ? left : left.filter((c) => c !== next);
+  const extra = finisherOpen(mission, day, powerYesterday()) ? finisherFor(mission) : null;
   const levelUp = just?.levelUp ? `<p class="offer-sub">Strength level-up, +10 XP. Add the smallest weight next time: ${esc(just.levelUp)}.</p>` : '';
   return `<section class="card play banked${just ? ' drop' : ''}">
       <div class="card-top"><span>${just ? `${esc(just.name)} banked` : 'Banked so far'}</span></div>
@@ -938,18 +1015,19 @@ function between(day, mission, score, easy) {
       ${goHome ? `<button class="btn btn-card" data-act="home">Go home with ${score.mission} XP</button>`
     : `<button class="btn btn-card" data-act="chunk" data-arg="${next.id}">Start ${nameOf(next)}, ${next.minutes} min</button>`}
     </section>
-    ${rest.length ? `<ul class="choices">${rest.map((c) => {
+    ${rest.length || extra ? `<ul class="choices">${rest.map((c) => {
     const s = chunkStatus(mission, c, day, limited);
     const note = s === 'rest' ? 'Resting. Two Power days in a row stop at Bronze.' : `${c.minutes} min. ${movesLine(c, day)}${easy && roundsFor(mission, c, easy) < c.rounds ? '. Easy week: 2 rounds' : ''}`;
     return `<li><button class="choice" data-act="chunk" data-arg="${c.id}"${s === 'open' ? '' : ' disabled'}><span><b>${nameOf(c)}</b><small>${note}</small></span><em>${c.xp} XP</em></button></li>`;
-  }).join('')}</ul>` : ''}`;
+  }).join('')}${extra ? `<li><button class="choice" data-act="chunk" data-arg="finisher"><span><b>${extra.name}, optional</b><small>${extra.minutes} min. ${esc(moveName(day, extra.moves[0]))}</small></span><em>${extra.xp} XP</em></button></li>` : ''}</ul>` : ''}`;
 }
 
 /* ---------- actions ---------- */
 
 function bankChunk(day, mission, pos) {
   const before = calculate(log, today()).byDate[today()]?.mission ?? 0;
-  day.chunks[pos.chunk.id] = 'full';
+  if (pos.chunk.kind === 'finisher') day.finisher = true;
+  else day.chunks[pos.chunk.id] = 'full';
   let levelUp = null;
   if (mission.type === 'power' && pos.chunk.kind === 'main' && !day.level_up) {
     const move = pos.moves.find((m) => LOADED.has(m.id) && earnedLevelUp(m, pos.rounds, setsOf(day, m)?.reps ?? []));
@@ -1050,7 +1128,7 @@ const ACTIONS = {
     const day = peekToday();
     const mission = cardById(day.card);
     const pos = position(day, mission, calculate(log, today()).week.easy);
-    const can = pos && !isSwapped(day, pos.move);
+    const can = pos?.move.swap && !isSwapped(day, pos.move);
     $('#sheet').innerHTML = `<h2 id="sheet-title">Stop there</h2>
       <p>${pos ? `Leave this move alone if it causes sharp pain. ` : ''}Every point you banked is safe.</p>
       <p class="urgent">Chest pain, fainting or severe trouble breathing? Stop and get medical help now.</p>
@@ -1067,6 +1145,22 @@ const ACTIONS = {
     toast(`Swapped to ${move.swap}. Full points.`);
   }),
   'close-sheet'() {},
+  modes() {
+    const { week, mode } = calculate(log, today());
+    const chosen = log.profile.mode_next?.mode ?? mode;
+    const option = (id, name, text) => `<button class="mode" data-act="mode" data-arg="${id}" aria-pressed="${chosen === id}"><b>${name}</b><span>${text}</span></button>`;
+    $('#sheet').innerHTML = `<h2 id="sheet-title">Pick your mode</h2>
+      ${option('DECK', 'Deck', 'Play 5 cards a week, any card on any day. Least effort, most variety.')}
+      ${option('PPL', 'Push Pull Legs', '6 sessions in a fixed order, and you need 5. Routine, and more muscle work.')}
+      <p>${weekStarted(log, week) ? `This week is already under way, so a change starts on ${longDate(addDays(week.end, 1))}.` : 'You can change freely until your first mission this week.'} Points, levels and streak carry over.</p>
+      <button class="btn-ghost" data-act="close-sheet">Close</button>`;
+    keepSheet = true;
+    $('#sheet').showModal();
+  },
+  mode(id) {
+    setMode(log, today(), id);
+    Object.assign(ui, { energy: null, offer: null });
+  },
 };
 // The Home row and the action name differ because "bored" is the button in a workout.
 const actionFor = (el) => (el.dataset.act === 'bored' && el.dataset.arg ? ACTIONS.bored_quest : ACTIONS[el.dataset.act]);
