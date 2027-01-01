@@ -1,6 +1,6 @@
 // Opens from the saved copy at once, with or without signal. A new build replaces it for the next open.
 const PREFIX = 'bank-it-';
-const CACHE = `${PREFIX}ac22520f20`;
+const CACHE = `${PREFIX}1cb5bce0d9`;
 const FILES = ['./', 'manifest.webmanifest', 'icon.png'];
 
 self.addEventListener('install', (e) => {
