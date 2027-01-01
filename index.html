@@ -138,7 +138,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; touch-action:
 .hand ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 .hand ul.ppl { grid-template-columns: repeat(3, 1fr); }
 .ppl .mini { min-height: 60px; }
-.mini { min-height: 72px; border-radius: 9px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--line); font-weight: 600; font-size: 14px; line-height: 1.15; min-width: 0; }
+.mini { width: 100%; height: 100%; min-height: 72px; border-radius: 9px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--line); font-weight: 600; font-size: 14px; line-height: 1.15; min-width: 0; }
 .mini small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .mini.played { background: var(--c); border-color: var(--c); color: var(--on-card); }
 .mini.played small { color: inherit; font-weight: 600; }
@@ -274,11 +274,11 @@ dialog .stepper { background: var(--table); }
 .tabs [aria-current] { color: var(--ink); font-weight: 700; border-top-color: var(--ink); }
 .page-title { font-size: clamp(27px, 8vw, 33px); }
 .screen:is(.deck, .progress, .rewards, .settings, .setup, .edit) { gap: 22px; min-height: calc(100dvh - 60px); }
-.deck h2, .progress h2, .rewards h2, .edit h2 { font-size: 21px; }
+.deck > h2, .progress h2, .rewards h2, .edit h2 { font-size: 21px; }
 .setup .home-bar { margin-bottom: -4px; }
 .lede { margin-top: -10px; }
-.deck h2 { margin-bottom: -12px; }
-.deck h2 + .lede { margin-top: 0; }
+.deck > h2 { margin-bottom: -12px; }
+.deck > h2 + .lede { margin-top: 0; }
 .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .line.pad { align-items: center; padding: 10px 6px; }
 .line .stepper { min-width: 190px; }
@@ -292,9 +292,18 @@ dialog .stepper { background: var(--table); }
 .deck-card b { display: block; font-size: 18px; }
 .deck-card small { display: block; font-size: 14px; line-height: 1.3; color: var(--muted); }
 .deck-card em { font-style: normal; font-weight: 700; white-space: nowrap; }
-.deck-card:disabled { cursor: default; background: transparent; border-color: var(--line); }
-.deck-card:disabled:not(.played) .swatch { background: transparent; border: 2px solid var(--c); }
+.deck-card.shut { background: transparent; border-color: var(--line); }
+.deck-card.shut:not(.played) .swatch { background: transparent; border: 2px solid var(--c); }
 .deck-card.next, .deck-card[aria-expanded="true"] { border-color: var(--ink); }
+
+.deck-list .offer, .deck-list .panel { margin-top: 8px; }
+.deck-card { scroll-margin-top: 12px; }
+.sets + .sets { margin-top: 14px; }
+.sets h3 { font: 700 16px/1.3 var(--body); letter-spacing: 0; display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 2px solid color-mix(in srgb, currentColor 45%, transparent); }
+.sets h3 span { font-weight: 400; }
+.sets li { display: flex; justify-content: space-between; gap: 14px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.sets li:last-child { border-bottom: 0; }
+.sets li b { white-space: nowrap; }
 
 .meter { height: 12px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; }
@@ -1030,6 +1039,9 @@ function look(day, move) {
 const unitText = (v) => `${v.unit}${v.per_side ? ' each side' : ''}`;
 const doseText = (v, sets = v.sets) => `${sets > 1 ? `${sets} × ` : ''}${v.target} ${unitText(v)}`;
 
+// As the cards are printed: "3 × 10 / side".
+const shortDose = (v, sets) => `${sets > 1 || v.unit === 'reps' ? `${sets} × ` : ''}${v.target}${{ reps: '', metres: ' m' }[v.unit] ?? ` ${v.unit}`}${v.per_side ? ' / side' : ''}`;
+
 const setsOf = (day, move) => day.sets.find((s) => s.move === move.id);
 const repsDone = (day, move) => setsOf(day, move)?.reps.length ?? 0;
 // Newest first.
@@ -1067,7 +1079,7 @@ const TABS = [['home', 'Home'], ['deck', 'Deck'], ['progress', 'Progress'], ['re
 const page = (name, body, title = '') => `<main class="screen ${name}">${title ? `<h1 class="page-title">${title}</h1>` : ''}${body}</main>
   <nav class="tabs" aria-label="Screens">${TABS.map(([id, label]) => `<button data-act="go" data-arg="${id}"${id === name ? ' aria-current="page"' : ''}>${id === 'deck' && numbers().mode === 'PPL' ? 'Plan' : label}</button>`).join('')}</nav>`;
 const toTop = () => { afterRender = () => scrollTo(0, 0); };
-ACTIONS.go = (id) => { Object.assign(ui, { screen: id, picked: null, editRewards: false, checking: false }); if (id !== 'home') Object.assign(ui, { energy: null, offer: null }); toTop(); };
+ACTIONS.go = (id) => { Object.assign(ui, { screen: id, picked: id === 'deck' ? planPick() : null, editRewards: false, checking: false }); if (id !== 'home') Object.assign(ui, { energy: null, offer: null }); toTop(); };
 
 /* ---------- sheet and toast ---------- */
 
@@ -1191,7 +1203,7 @@ function missionCard(mission, day, energy, reason) {
   return card(mission.type, TYPE_LABEL[mission.type], `${minutes} min, ${plan.xp} XP`, shortName(mission), sub, `
     <ul class="stack">${wanted.map((c) => `<li><span>${movesLine(c, day)}</span><b>${c.minutes} min</b></li>`).join('')}</ul>
     <button class="btn btn-card" data-act="start" data-arg="${mission.id}">Start for ${plan.label}</button>
-    ${ppl || ui.screen === 'deck' ? '' : '<button class="btn-ghost" data-act="redraw">Draw another</button>'}`);
+    ${ppl ? '' : '<button class="btn-ghost" data-act="redraw">Draw another</button>'}`);
 }
 
 function movesLine(chunk, day) {
@@ -1227,7 +1239,7 @@ function bossPanel(calc) {
   const minis = cardsFor(calc.mode).map((m) => {
     const p = w.played[m.id];
     const note = p ? cap(p.medal) : m === next ? 'Next' : ppl ? `Day ${m.day}` : TYPE_LABEL[m.type];
-    return `<li class="mini type-${m.type}${p ? ' played' : ''}${m === next ? ' next' : ''}"><span>${shortName(m).replace('Channel Hop', 'Hop')}</span><small>${note}</small></li>`;
+    return `<li><button class="mini type-${m.type}${p ? ' played' : ''}${m === next ? ' next' : ''}" data-act="open-card" data-arg="${m.id}"><span>${shortName(m).replace('Channel Hop', 'Hop')}</span><small>${note}</small></button></li>`;
   }).join('');
   const frozen = isPaused(log, today());
   return `<section>
@@ -1312,20 +1324,50 @@ function deckRow(m, calc, day) {
   else if (running) note = m.type === 'power' && m.mode !== 'ppl' && running.type === 'power' ? `Resting. Fresh ${longDate(addDays(today(), 2))}.` : 'One card a day. Back tomorrow.';
   else { open = true; note = limited ? `Resting. Fresh ${longDate(addDays(today(), 1))}, Bronze today.` : side ? subName(m) : `${m.chunks.reduce((s, c) => s + c.minutes, 0)} min. ${subName(m)}`; }
   const xp = mine ? calc.byDate[today()]?.mission : played?.xp;
-  return `<li><button class="deck-card type-${m.type}${played ? ' played' : ''}${next === m ? ' next' : ''}" data-act="pick" data-arg="${m.id}" aria-expanded="${ui.picked === m.id}"${open ? '' : ' disabled'}>
+  return `<li><button class="deck-card type-${m.type}${played ? ' played' : ''}${open ? '' : ' shut'}${next === m ? ' next' : ''}" data-act="pick" data-arg="${m.id}" aria-expanded="${ui.picked === m.id}">
     <i class="swatch">${played ? TICK : ''}</i><span><b>${shortName(m)}</b><small>${TYPE_LABEL[m.type]}. ${note}</small></span>
     <em>${xp ? `${xp} XP` : side ? 'up to 40' : '100 XP'}</em></button>
-    ${ui.picked === m.id && open ? picked(m, day, calc) : ''}</li>`;
+    ${ui.picked !== m.id ? '' : open ? picked(m, day, calc) : `<section class="panel">${setList(playCard(m.id), (played && dayOf(log, played.date)) || day, w.easy)}</section>`}</li>`;
 }
 
 function picked(m, day, calc) {
   const score = calc.byDate[today()] ?? scoreDay(day);
-  if (openCard(day)) return runningCard(playCard(m.id), score);
-  if (m.type !== 'side') return missionCard(m, day, 'gold');
+  const { easy } = calc.week;
+  if (openCard(day)) {
+    return card(m.type, TYPE_LABEL[m.type], `${score.mission} XP so far`, shortName(m), 'Still open until midnight. Pick up where you left it.', `
+      <button class="btn btn-card" data-act="resume">Continue</button>${setList(playCard(m.id), day, easy)}`);
+  }
+  if (m.type !== 'side') {
+    return card(m.type, TYPE_LABEL[m.type], 'up to 100 XP', shortName(m), isLimited(m) ? 'Power yesterday, so today stops at Bronze.' : 'You log reps and weight set by set. Leave whenever you like.', `
+      <button class="btn btn-card" data-act="start" data-arg="${m.id}">Start ${shortName(m)}</button>${setList(m, day, easy)}`);
+  }
   const text = m.id === 'WANDER' ? 'A walk, a swim, cycling, dancing or a sport. 10 XP for every 10 minutes, and 10 more at 30.'
     : 'Stretch sets L and U. 15 XP each, and 10 more for both.';
   return card('side', 'Optional', 'up to 40 XP', shortName(m), text, `<p>It is your one card for today, so missions wait until tomorrow.</p>
-    <button class="btn btn-card" data-act="start" data-arg="${m.id}">Play ${shortName(m)}</button>`);
+    <button class="btn btn-card" data-act="start" data-arg="${m.id}">Play ${shortName(m)}</button>${m.id === 'REPAIR' ? setList(REPAIR, day, false) : ''}`);
+}
+
+// Every exercise in a card with its sets. Sets already logged that day show what was done instead.
+function setList(mission, day, easy) {
+  if (!mission.chunks) return `<p>${subName(mission)}. ${day.card === mission.id ? `${day.side_minutes} minutes done.` : ''}</p>`;
+  const mine = day.card === mission.id ? day : newDay(today());
+  const extra = finisherFor(mission);
+  return [...mission.chunks, ...(extra ? [extra] : [])].map((c) => {
+    const rounds = c.id === 'finisher' ? c.rounds : roundsFor(mission, c, easy);
+    return `<div class="sets"><h3>${c.name}${c.id === 'finisher' ? ', optional' : ''}<span>${c.minutes} min</span></h3><ul>${movesFor(c).map((m) => {
+      const v = look(mine, m);
+      const done = setsOf(mine, m);
+      const what = !done?.reps.length ? shortDose(v, rounds) : v.unit === 'reps' ? `${done.kg != null ? `${showWeight(done.kg)} ${log.profile.units}: ` : ''}${done.reps.join(', ')}` : 'Done';
+      return `<li><span>${esc(v.name)}</span><b>${what}</b></li>`;
+    }).join('')}</ul></div>`;
+  }).join('');
+}
+
+// The Plan opens on the session to play now, so its exercises are there without a tap.
+function planPick() {
+  const { mode, week } = numbers();
+  const busy = openCard(peekDay());
+  return mode !== 'PPL' ? null : busy ? busy.id : nextSession(week)?.id ?? null;
 }
 
 function deck() {
@@ -1381,6 +1423,10 @@ Object.assign(ACTIONS, {
   'steps-add': logDay((day, n) => { day.steps = Math.min((day.steps || 0) + Number(n), 100000); }),
   'twist-count': logDay((day, n) => { day.twists = Math.max(0, Math.min(day.twists + Number(n), GAME.rules.max_twists_per_day)); }),
 
+  'open-card'(id) {
+    Object.assign(ui, { screen: 'deck', picked: id, energy: null, offer: null });
+    afterRender = () => $(`[data-act="pick"][data-arg="${id}"]`).scrollIntoView({ block: 'start' });
+  },
   pick(id) { ui.picked = ui.picked === id ? null : id; },
   draw() {
     const offer = suggestMission(log, today(), { exclude: ui.picked });
@@ -1394,7 +1440,13 @@ Object.assign(ACTIONS, {
       <p>${weekStarted(log, week) ? `This week is already under way, so a change starts on ${longDate(addDays(week.end, 1))}.` : 'You can change freely until your first mission this week.'} Points, levels and streak carry over.</p>
       ${closeButton()}`);
   },
-  mode(id) { setMode(log, today(), id); Object.assign(ui, { energy: null, offer: null, picked: null }); },
+  mode(id) {
+    setMode(log, today(), id);
+    if (ui.screen === 'setup') return;
+    const { week } = numbers();
+    if (log.profile.mode_next) { toast(`${cap(MODE_NAME[id])} starts ${longDate(addDays(week.end, 1))}.`); return; }
+    ACTIONS.go('deck'); // straight to the exercises
+  },
   'resume-week'() { resume(log, today()); toast('Welcome back. Your week picks up where it was.'); },
 });
 
