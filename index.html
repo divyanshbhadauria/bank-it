@@ -233,13 +233,6 @@ button { border: 0; background: none; padding: 0; cursor: pointer; touch-action:
 .medal i { width: 22px; height: 22px; border-radius: 50%; }
 .medal.bronze i { background: #a9683a; } .medal.silver i { background: #93a1af; } .medal.gold i { background: #d9a91f; }
 
-.choices { background: var(--sheet); border-radius: 16px; }
-.choices li + li { border-top: 1px solid var(--line); }
-.choice { width: 100%; min-height: 66px; padding: 10px 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
-.choice b { display: block; font-size: 17px; }
-.choice small { display: block; font-size: 15px; color: var(--muted); line-height: 1.3; }
-.choice:disabled { cursor: default; color: var(--muted); }
-.choice em { font-style: normal; font-weight: 700; white-space: nowrap; }
 
 .w-foot {
   position: sticky; bottom: 0; margin-top: auto; display: grid; grid-template-columns: 1fr auto; gap: 8px; background: var(--table);
@@ -301,9 +294,22 @@ dialog .stepper { background: var(--table); }
 .sets + .sets { margin-top: 14px; }
 .sets h3 { font: 700 16px/1.3 var(--body); letter-spacing: 0; display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 2px solid color-mix(in srgb, currentColor 45%, transparent); }
 .sets h3 span { font-weight: 400; }
+.sets h3 { align-items: center; }
+.sets h3 .name { font-weight: 700; }
+.sets h3 small { font-weight: 400; }
 .sets li { display: flex; justify-content: space-between; gap: 14px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
 .sets li:last-child { border-bottom: 0; }
 .sets li b { white-space: nowrap; }
+.sets small { display: block; font-size: 15px; opacity: .8; }
+.sets li:has(button) { padding: 0; }
+.sets li button { width: 100%; min-height: 52px; padding-block: 8px; display: grid; grid-template-columns: 1fr auto 10px; gap: 12px; align-items: center; }
+.go { width: 9px; height: 9px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); opacity: .7; }
+.picker { background: var(--sheet); border-radius: 16px; padding: 18px 16px; }
+.picker h2 { font-size: 21px; margin-bottom: 12px; }
+.picker h2 + .muted { margin: -6px 0 14px; }
+.picker .stack-btns { margin-bottom: 18px; }
+.picker .sets h3 { font-size: 15px; }
+.busy { margin-block: -4px; }
 
 .meter { height: 12px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; }
@@ -931,7 +937,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const UI_BASE = {
   screen: 'home', energy: null, offer: null, picked: null, open: null, date: null, week: null, edit: null,
-  plan: null, chunk: null, nextChunk: null, downsize: null, justBanked: null, reps: null, kg: null, twist: null, clock: null,
+  plan: null, chunk: null, move: null, nextMove: null, lastMove: null, justDone: null, listing: false, nextChunk: null, downsize: null, justBanked: null, reps: null, kg: null, twist: null, clock: null,
   rest: null, timer: null, check: {}, checking: false, editRewards: false,
 };
 let storageWorks = true;
@@ -1335,30 +1341,44 @@ function picked(m, day, calc) {
   const { easy } = calc.week;
   if (openCard(day)) {
     return card(m.type, TYPE_LABEL[m.type], `${score.mission} XP so far`, shortName(m), 'Still open until midnight. Pick up where you left it.', `
-      <button class="btn btn-card" data-act="resume">Continue</button>${setList(playCard(m.id), day, easy)}`);
+      <button class="btn btn-card" data-act="resume">Continue</button>${setList(playCard(m.id), day, easy, { pick: true })}`);
   }
   if (m.type !== 'side') {
-    return card(m.type, TYPE_LABEL[m.type], 'up to 100 XP', shortName(m), isLimited(m) ? 'Power yesterday, so today stops at Bronze.' : 'You log reps and weight set by set. Leave whenever you like.', `
-      <button class="btn btn-card" data-act="start" data-arg="${m.id}">Start ${shortName(m)}</button>${setList(m, day, easy)}`);
+    return card(m.type, TYPE_LABEL[m.type], 'up to 100 XP', shortName(m), isLimited(m) ? 'Power yesterday, so today stops at Bronze.' : 'Go in order, or tap any exercise to do it first.', `
+      <button class="btn btn-card" data-act="start" data-arg="${m.id}">Start ${shortName(m)}</button>${setList(m, day, easy, { pick: true })}`);
   }
   const text = m.id === 'WANDER' ? 'A walk, a swim, cycling, dancing or a sport. 10 XP for every 10 minutes, and 10 more at 30.'
     : 'Stretch sets L and U. 15 XP each, and 10 more for both.';
   return card('side', 'Optional', 'up to 40 XP', shortName(m), text, `<p>It is your one card for today, so missions wait until tomorrow.</p>
-    <button class="btn btn-card" data-act="start" data-arg="${m.id}">Play ${shortName(m)}</button>${m.id === 'REPAIR' ? setList(REPAIR, day, false) : ''}`);
+    <button class="btn btn-card" data-act="start" data-arg="${m.id}">Play ${shortName(m)}</button>${m.id === 'REPAIR' ? setList(REPAIR, day, false, { pick: true }) : ''}`);
 }
 
-// Every exercise in a card with its sets. Sets already logged that day show what was done instead.
-function setList(mission, day, easy) {
+// Every exercise in a card with its sets. Sets already logged that day show what was done.
+// pick: tapping an exercise plays it. left: only chunks that can still pay, for use inside a workout.
+function setList(mission, day, easy, { pick = false, left = false } = {}) {
   if (!mission.chunks) return `<p>${subName(mission)}. ${day.card === mission.id ? `${day.side_minutes} minutes done.` : ''}</p>`;
   const mine = day.card === mission.id ? day : newDay(today());
-  const extra = finisherFor(mission);
-  return [...mission.chunks, ...(extra ? [extra] : [])].map((c) => {
-    const rounds = c.id === 'finisher' ? c.rounds : roundsFor(mission, c, easy);
-    return `<div class="sets"><h3>${c.name}${c.id === 'finisher' ? ', optional' : ''}<span>${c.minutes} min</span></h3><ul>${movesFor(c).map((m) => {
+  const extra = left ? extraOf(mission, mine) : finisherFor(mission);
+  const chunks = mission.chunks.filter((c) => !left || chunkState(c, mine) !== 'full');
+  return [...chunks, ...(extra ? [extra] : [])].map((c) => {
+    const bonus = c.id === 'finisher';
+    const rounds = bonus ? c.rounds : roundsFor(mission, c, easy);
+    const status = bonus ? (extraOf(mission, mine) ? 'open' : 'shut') : statusOf(mission, c, mine);
+    const right = !left ? `${c.minutes} min` : status === 'rest' ? 'Resting, Power yesterday' : `+${status === 'half' ? c.xp - GAME.rules.half_chunk_xp : c.xp} XP`;
+    const moves = movesFor(c);
+    const title = `${c.name}${bonus ? ', optional' : ''}`;
+    const all = left && moves.length > 1 && ['open', 'half'].includes(status) ? `<button class="btn-small" data-act="chunk" data-arg="${c.id}">${moves.some((m) => repsDone(mine, m)) ? 'Carry on' : moves.length === 2 ? 'Do both' : 'Do all'}</button>` : '';
+    return `<div class="sets"><h3>${all ? `<span class="name">${title}<small>${right}</small></span>${all}` : `${title}<span>${right}</span>`}</h3><ul>${moves.map((m) => {
       const v = look(mine, m);
       const done = setsOf(mine, m);
-      const what = !done?.reps.length ? shortDose(v, rounds) : v.unit === 'reps' ? `${done.kg != null ? `${showWeight(done.kg)} ${log.profile.units}: ` : ''}${done.reps.join(', ')}` : 'Done';
-      return `<li><span>${esc(v.name)}</span><b>${what}</b></li>`;
+      const n = done?.reps.length ?? 0;
+      const was = n && v.unit === 'reps' ? `${done.kg != null ? `${showWeight(done.kg)} ${log.profile.units}: ` : ''}${done.reps.join(', ')}` : '';
+      const last = left && LOADED.has(m.id) ? lastWeight(mine, m) : null;
+      const note = left && n && n < rounds ? `${n} of ${rounds} sets done` : last != null ? `Last time ${showWeight(last)} ${log.profile.units}` : '';
+      const what = left && n >= rounds ? 'Done' : left || !n ? shortDose(v, rounds) : was || 'Done';
+      const row = `<span>${esc(v.name)}${note ? `<small>${note}</small>` : ''}</span><b>${what}</b>`;
+      const can = pick && ['open', 'half', 'locked'].includes(status) && n < rounds;
+      return `<li>${can ? `<button data-act="go-move" data-arg="${mission.id} ${c.id} ${m.id}">${row}<i class="go"></i></button>` : row}</li>`;
     }).join('')}</ul></div>`;
   }).join('');
 }
@@ -1467,14 +1487,18 @@ function position(day, mission, easy) {
   if (!chunk || (extra ? !extraOf(mission, day) : chunkState(chunk, day) === 'full')) return null;
   const moves = movesFor(chunk);
   const all = roundsFor(mission, chunk, easy);
-  const rounds = ui.downsize === chunk.id ? halfRounds(all) : all;
-  const at = (round, i) => ({ chunk, moves, rounds, all, round, i, move: moves[i], view: look(day, moves[i]) });
+  const rounds = roundsNow(mission, chunk, easy);
+  const at = (round, i, solo = false) => ({ chunk, moves, rounds, all, round, i, solo, move: moves[i], view: look(day, moves[i]) });
+  // An exercise picked from the list is played on its own, set after set. Otherwise the pair alternates.
+  const own = moves.length > 1 ? moves.findIndex((m) => m.id === ui.move) : -1;
+  if (own >= 0 && repsDone(day, moves[own]) < rounds) return at(repsDone(day, moves[own]), own, true);
   for (let round = 0; round < rounds; round++) {
     const i = moves.findIndex((m) => repsDone(day, m) <= round);
     if (i >= 0) return at(round, i);
   }
   return at(rounds - 1, moves.length - 1);
 }
+const roundsNow = (mission, chunk, easy) => { const all = roundsFor(mission, chunk, easy); return ui.downsize === chunk.id ? halfRounds(all) : all; };
 const roundsDone = (day, pos) => Math.min(...pos.moves.map((m) => repsDone(day, m)));
 
 function current() {
@@ -1510,7 +1534,7 @@ function workout() {
     ${workoutHead(mission, score)}
     ${slots(mission, day, pos?.chunk.id, ui.justBanked?.chunk)}
     ${ui.twist ? `<p class="twist"><b>Twist</b> ${esc(ui.twist)}</p>` : ''}
-    ${pos ? (ui.timer ? timing(day, pos) : playing(day, pos)) : between(day, mission, score, calc.week.easy)}
+    ${pos && ui.listing ? listing(day, mission, pos, calc.week.easy) : pos ? (ui.timer ? timing(day, pos) : playing(day, pos)) : between(day, mission, score, calc.week.easy)}
     <footer class="w-foot">
       <button class="btn btn-ink" data-act="bored">I’m bored</button>
       <button class="btn btn-line" data-act="hurts">Something hurts</button>
@@ -1518,9 +1542,9 @@ function workout() {
   </main>`;
 }
 
-function playHead({ chunk, moves, rounds, all, round, i }, right) {
+function playHead({ chunk, moves, rounds, all, round, i, solo }, right) {
   const pips = `<span class="pips" aria-hidden="true">${Array.from({ length: rounds }, (_, r) => `<i class="${r < round ? 'on' : ''}"></i>`).join('')}</span>`;
-  const left = rounds > 1 ? `Round ${round + 1} of ${rounds} ${pips}` : moves.length > 1 ? `${i + 1} of ${moves.length}` : rounds < all ? 'Last round' : chunk.name.split(':')[0];
+  const left = rounds > 1 ? `${solo ? 'Set' : 'Round'} ${round + 1} of ${rounds} ${pips}` : moves.length > 1 ? `${i + 1} of ${moves.length}` : rounds < all ? 'Last round' : chunk.name.split(':')[0];
   return `<div class="card-top"><span class="round">${left}</span>${right}</div>`;
 }
 
@@ -1538,14 +1562,15 @@ const resting = () => ui.rest && ui.rest.end > Date.now();
 
 function playing(day, pos) {
   const { chunk, moves, rounds, move, view } = pos;
-  const started = moves.some((m) => repsDone(day, m) > 0);
+  const started = pos.solo ? repsDone(day, move) > 0 : moves.some((m) => repsDone(day, m) > 0);
+  const busy = '<button class="btn-ghost busy" data-act="listing">Machine busy? Pick another exercise</button>';
   const head = playHead(pos, started ? '<button class="undo" data-act="undo">Undo</button>' : `<span>${chunk.minutes} min</span>`);
   if (resting()) {
     return `<section class="card play resting">${head}
       <div class="move"><h2>Rest</h2><div class="dose" role="timer"><span id="rest-n"></span><small>sec</small></div>
       <p class="cue">Next: ${esc(view.name)}, ${doseText(view, 1)}</p></div>
       <div class="drain"><i id="rest-bar"></i></div>
-      <button class="btn btn-card" data-act="skip-rest">Skip rest</button></section>${queue(day, pos, true)}`;
+      <button class="btn btn-card" data-act="skip-rest">Skip rest</button></section>${pos.solo ? '' : queue(day, pos, true)}${busy}`;
   }
   const reps = currentReps(day, move, view);
   const isReps = view.unit === 'reps';
@@ -1565,7 +1590,7 @@ function playing(day, pos) {
       <div class="dose"><span>${isReps ? reps : view.target}</span><small>${unitText(view)}</small></div>
       <p class="cue">${esc(view.cue)}</p></div>
     ${usual ? `<button class="btn-ghost" data-act="swap">Swap to ${esc(move.swap)}, like last time</button>` : ''}
-    ${tune}${buttons}</section>${queue(day, pos)}`;
+    ${tune}${buttons}</section>${pos.solo ? '' : queue(day, pos)}${busy}`;
 }
 
 const currentReps = (day, move, view) => (view.unit !== 'reps' ? view.target : ui.reps?.move === move.id ? ui.reps.n : setsOf(day, move)?.reps.at(-1) ?? view.target);
@@ -1582,35 +1607,51 @@ function praise(mission, day, score, reached) {
 }
 const minutesBanked = (mission, day) => mission.chunks.reduce((s, c) => s + (chunkState(c, day) === 'full' ? c.minutes : chunkState(c, day) === 'half' ? Math.round(c.minutes / 2) : 0), day.finisher ? finisherFor(mission)?.minutes ?? 0 : 0);
 
+// What to offer next: the exercise asked for, then a chunk already begun, then the coin flip, then the card's order.
+function nextUp(mission, day, easy) {
+  const open = mission.chunks.filter((c) => statusOf(mission, c, day) === 'open');
+  const asked = open.find((c) => c.id === ui.nextMove?.chunk);
+  if (asked) return { chunk: asked, move: movesFor(asked).find((m) => m.id === ui.nextMove.move) };
+  const begun = open.find((c) => movesFor(c).some((m) => repsDone(day, m)));
+  const chunk = begun ?? open.find((c) => c.id === ui.nextChunk) ?? open[0];
+  if (!chunk) return null;
+  const left = movesFor(chunk).filter((m) => repsDone(day, m) < roundsNow(mission, chunk, easy));
+  return { chunk, begun: Boolean(begun), move: begun && left.length === 1 && movesFor(chunk).length > 1 ? left[0] : null };
+}
+
 function between(day, mission, score, easy) {
   const just = ui.justBanked;
   const limited = isLimited(mission);
   const reached = score.played && (MEDAL_RANK[score.medal] >= MEDAL_RANK[ui.plan ?? 'gold'] || limited);
-  const [title, sub] = praise(mission, day, score, reached);
-  const left = mission.chunks.filter((c) => chunkState(c, day) !== 'full');
-  const ready = left.filter((c) => statusOf(mission, c, day) === 'open');
-  const next = ready.find((c) => c.id === ui.nextChunk) ?? ready[0];
+  const next = nextUp(mission, day, easy);
   const nameOf = (c) => c.name.split(':')[0];
-  const goHome = reached || !next;
-  const rest = goHome ? left : left.filter((c) => c !== next);
-  const extra = extraOf(mission, day);
+  const finished = ui.justDone && look(day, movesFor(mission.chunks.find((c) => c.id === ui.justDone.chunk)).find((m) => m.id === ui.justDone.move)).name;
+  const [title, sub] = !finished ? praise(mission, day, score, reached)
+    : [`${esc(finished)} is done`, next?.move ? `${esc(look(day, next.move).name)} finishes ${nameOf(next.chunk)} and banks the points.` : 'Pick whatever is free.'];
+  const goHome = !finished && (reached || !next);
   const levelUp = just?.levelUp ? `<p class="offer-sub">Strength level-up, +10 XP. Add the smallest weight next time: ${esc(just.levelUp)}.</p>` : '';
-  const choice = (id, name, note, xp, on = true) => `<li><button class="choice" data-act="chunk" data-arg="${id}"${on ? '' : ' disabled'}><span><b>${name}</b><small>${note}</small></span><em>${xp} XP</em></button></li>`;
+  const start = next && (next.move
+    ? `<button class="btn btn-card" data-act="go-move" data-arg="${mission.id} ${next.chunk.id} ${next.move.id}">Start ${esc(look(day, next.move).name)}</button>`
+    : `<button class="btn btn-card" data-act="chunk" data-arg="${next.chunk.id}">${next.begun ? 'Carry on with' : 'Start'} ${nameOf(next.chunk)}${next.begun ? '' : `, ${next.chunk.minutes} min`}</button>`);
+  const list = setList(mission, day, easy, { pick: true, left: true });
   return `<section class="card play banked${just ? ' drop' : ''}">
-      <div class="card-top"><span>${just ? `${esc(just.name)} banked` : 'Banked so far'}</span></div>
+      <div class="card-top"><span>${just ? `${esc(just.name)} banked` : 'Banked so far'}</span>${finished ? '<button class="undo" data-act="undo-move">Undo</button>' : ''}</div>
       <div class="big">${just ? `+${just.xp}` : score.mission}<small>XP</small></div>
       ${score.played ? medalTag(score.medal) : ''}
       <h2>${title}</h2><p>${sub}</p>${levelUp}
       ${goHome ? `<button class="btn btn-card" data-act="leave">Go home with ${score.mission} XP</button>`
-    : `<button class="btn btn-card" data-act="chunk" data-arg="${next.id}">Start ${nameOf(next)}, ${next.minutes} min</button>
-       ${score.mission ? '<button class="btn-ghost" data-act="leave">Leave with loot</button>' : ''}`}
+    : `${start}${score.mission ? '<button class="btn-ghost" data-act="leave">Leave with loot</button>' : ''}`}
     </section>
-    ${rest.length || extra ? `<ul class="choices">${rest.map((c) => {
-    const s = statusOf(mission, c, day);
-    const note = s === 'rest' ? 'Resting. Two Power days in a row stop at Bronze.' : s === 'half' ? 'Half done. Finish the rounds for the rest.'
-      : `${c.minutes} min. ${movesLine(c, day)}${easy && roundsFor(mission, c, easy) < c.rounds ? '. Easy week: 2 rounds' : ''}`;
-    return choice(c.id, nameOf(c), note, s === 'half' ? c.xp - GAME.rules.half_chunk_xp : c.xp, s === 'open' || s === 'half');
-  }).join('')}${extra ? choice('finisher', `${extra.name}, optional`, `${extra.minutes} min. ${esc(look(day, extra.moves[0]).name)}`, extra.xp) : ''}</ul>` : ''}`;
+    ${list ? `<section class="picker"><h2>Or pick any exercise</h2>${list}</section>` : ''}`;
+}
+
+// The same list in the middle of an exercise, for when the machine is taken.
+function listing(day, mission, pos, easy) {
+  const { move, view } = pos;
+  return `<section class="picker"><h2>Pick any exercise</h2><p class="muted">Sets you have done are kept. A chunk pays once both its exercises are done.</p>
+    <div class="stack-btns"><button class="btn btn-ink" data-act="listing">Back to ${esc(view.name)}</button>
+    ${!view.swapped && move.swap ? `<button class="btn btn-line" data-act="swap">Swap it for ${esc(move.swap)}</button>` : ''}</div>
+    ${setList(mission, day, easy, { pick: true, left: true })}</section>`;
 }
 
 /* ---------- finishing sets and chunks ---------- */
@@ -1629,13 +1670,13 @@ function bankChunk(day, mission, pos) {
   }
   save(); // the points are safe before anything animates
   ui.justBanked = { chunk: chunk.id, name: `${half ? 'Half of ' : ''}${chunk.name.split(':')[0]}`, xp: numbers().byDate[today()].mission - before, levelUp };
-  Object.assign(ui, { chunk: null, nextChunk: ui.nextChunk === chunk.id ? null : ui.nextChunk, downsize: null, rest: null, timer: null, twist: null, clock: null });
+  Object.assign(ui, { move: null, lastMove: null, justDone: null, nextMove: ui.nextMove?.chunk === chunk.id ? null : ui.nextMove, chunk: null, nextChunk: ui.nextChunk === chunk.id ? null : ui.nextChunk, downsize: null, rest: null, timer: null, twist: null, clock: null });
   buzz([60, 60, 120]);
 }
 
 // Logs the set at `pos`. `at` is when it ended: a timer can finish while the phone sleeps.
 function completeSet(day, mission, pos, at = Date.now()) {
-  const { move, view, chunk, moves, rounds, round, i } = pos;
+  const { move, view, chunk, moves, rounds, round, solo } = pos;
   const swap = swapOf(day, move);
   const entry = { reps: currentReps(day, move, view), kg: LOADED.has(move.id) && view.unit !== 'sec' ? currentWeight(day, move) : null };
   if (swap) day.swaps[move.id] = swap;
@@ -1645,14 +1686,19 @@ function completeSet(day, mission, pos, at = Date.now()) {
   sets.reps.push(entry.reps);
   ui.reps = null;
   ui.kg = null;
-  if (i < moves.length - 1) return;
-  if (ui.clock) {
+  ui.lastMove = move.id;
+  const roundOver = solo || moves.every((m) => repsDone(day, m) > round);
+  if (ui.clock && roundOver) {
     const took = Math.round((at - ui.clock.start) / 1000);
     toast(`You guessed ${clock(ui.clock.guess)}, it took ${clock(took)}. ${Math.abs(took - ui.clock.guess) <= 10 ? 'You win.' : 'The clock wins this one.'}`);
     Object.assign(ui, { clock: null, twist: null });
   }
-  if (round === rounds - 1) bankChunk(day, mission, pos);
-  else if (chunk.rest_sec) ui.rest = { end: at + chunk.rest_sec * 1000, total: chunk.rest_sec };
+  if (moves.every((m) => repsDone(day, m) >= rounds)) bankChunk(day, mission, pos);
+  else if (solo && repsDone(day, move) >= rounds) {
+    ui.move = null;
+    // A finished exercise goes back to the list. Warm-ups and stretches just run on to the next one.
+    if (chunk.kind === 'main') Object.assign(ui, { chunk: null, timer: null, twist: null, justDone: { chunk: chunk.id, move: move.id } });
+  } else if (roundOver && chunk.rest_sec) ui.rest = { end: at + chunk.rest_sec * 1000, total: chunk.rest_sec };
 }
 
 /* ---------- timers ---------- */
@@ -1749,7 +1795,7 @@ function twistPool({ day, mission, pos }) {
   return [
     mission.type !== 'side' && fresh('main_a') && fresh('main_b') && !(isLimited(mission) && Object.keys(day.chunks).some((c) => c.startsWith('main'))),
     mission.id === 'HOP' || Boolean(extraOf(mission, day) && mission.mode === 'ppl'),
-    reps, true, reps && pos.i === 0, Boolean(pos && !pos.view.swapped && pos.move.swap),
+    reps, true, reps && (pos.solo || pos.i === 0), Boolean(pos && !pos.view.swapped && pos.move.swap),
   ].flatMap((ok, i) => (ok ? [i] : []));
 }
 const DIE = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -1771,34 +1817,56 @@ Object.assign(ACTIONS, {
     if (busy && busy.id !== id) return toast('One card a day. This one opens again tomorrow.');
     if (day.card !== id) Object.assign(day, { card: id, chunks: {}, sets: [], swaps: {}, finisher: false, level_up: null, side_minutes: 0, stretch_sets: [], run_check: null });
     const plan = ui.screen === 'deck' ? 'gold' : ui.energy;
-    Object.assign(ui, { screen: id === 'WANDER' ? 'wander' : 'workout', plan: PLAN[plan] ? plan : 'gold', chunk: id === 'REPAIR' ? 'set_L' : 'warmup', nextChunk: null, downsize: null, rest: null, timer: null, twist: null, clock: null, justBanked: null, reps: null, kg: null });
+    Object.assign(ui, { screen: id === 'WANDER' ? 'wander' : 'workout', plan: PLAN[plan] ? plan : 'gold', chunk: id === 'REPAIR' ? 'set_L' : 'warmup', move: null, nextMove: null, lastMove: null, justDone: null, listing: false, nextChunk: null, downsize: null, rest: null, timer: null, twist: null, clock: null, justBanked: null, reps: null, kg: null });
     return toTop();
   },
   resume() {
     const day = peekDay();
     if (day.card === 'WANDER') { ui.screen = 'wander'; return toTop(); }
-    Object.assign(ui, { screen: 'workout', justBanked: null });
+    Object.assign(ui, { screen: 'workout', justBanked: null, listing: false });
     if (PLAN[ui.energy]) ui.plan = ui.energy;
     if (day.card !== 'REPAIR' && !day.chunks.warmup) ui.chunk = 'warmup';
     return toTop();
   },
   home() {
-    Object.assign(ui, { screen: 'home', energy: null, offer: null, rest: null, timer: null, justBanked: null });
+    Object.assign(ui, { screen: 'home', energy: null, offer: null, rest: null, timer: null, justBanked: null, justDone: null, listing: false });
     toTop();
   },
   leave() {
-    Object.assign(ui, { energy: null, offer: null, picked: null, rest: null, timer: null, twist: null, clock: null, justBanked: null });
+    Object.assign(ui, { energy: null, offer: null, picked: null, rest: null, timer: null, twist: null, clock: null, justBanked: null, justDone: null, listing: false });
     const xp = numbers().byDate[today()]?.mission ?? 0;
     ui.screen = xp ? 'loot' : 'home';
     if (!xp) toast('All good. It is there when you want it.');
     toTop();
   },
-  chunk(id) { Object.assign(ui, { chunk: id, justBanked: null, rest: null, timer: null, downsize: null, reps: null, kg: null }); toTop(); },
+  'go-move'(arg) {
+    const [id, chunk, move] = arg.split(' ');
+    if (openCard(peekDay())?.id !== id) ACTIONS.start(id);
+    const day = peekDay();
+    if (day.card !== id) return;
+    Object.assign(ui, { screen: 'workout', listing: false, justBanked: null, justDone: null, rest: null, timer: null, reps: null, kg: null, nextMove: null, lastMove: null, downsize: ui.downsize === chunk ? chunk : null });
+    toTop();
+    if (chunk === 'warmup' || chunk.startsWith('set_') || day.chunks.warmup === 'full') { Object.assign(ui, { chunk, move }); return; }
+    const wanted = playCard(id).chunks.find((c) => c.id === chunk);
+    Object.assign(ui, { chunk: 'warmup', move: null, nextMove: { chunk, move } });
+    toast(`Warm-up first, then ${look(day, movesFor(wanted).find((m) => m.id === move)).name}.`);
+  },
+  listing() { ui.listing = !ui.listing; toTop(); },
+  'undo-move'() {
+    const { chunk, move } = ui.justDone;
+    const sets = setsOf(touchDay(), { id: move });
+    ui.reps = { move, n: sets.reps.pop() };
+    Object.assign(ui, { chunk, move, justDone: null });
+  },
+  chunk(id) { Object.assign(ui, { chunk: id, move: null, nextMove: null, lastMove: null, justDone: null, listing: false, justBanked: null, rest: null, timer: null, downsize: null, reps: null, kg: null }); toTop(); },
 
   'set-done': withMission((day, mission, pos) => { completeSet(day, mission, pos); buzz(30); }),
-  undo: withMission((day, mission, { moves, i }) => {
+  undo: withMission((day, mission, { moves, move, solo }) => {
     ui.rest = null;
-    const last = moves[(i - 1 + moves.length) % moves.length];
+    // The set logged last; after a reload, the move with the most sets, later in the pair on a tie.
+    const most = Math.max(...moves.map((m) => repsDone(day, m)));
+    const last = solo ? move : moves.find((m) => m.id === ui.lastMove) ?? moves.findLast((m) => repsDone(day, m) === most);
+    ui.lastMove = null;
     const entry = setsOf(day, last);
     const reps = entry?.reps.pop();
     if (reps != null) ui.reps = { move: last.id, n: reps };
@@ -1837,7 +1905,7 @@ Object.assign(ACTIONS, {
   swap: withMission((day, mission, { move, view }) => {
     if (view.swapped) delete day.swaps[move.id];
     else day.swaps[move.id] = move.swap;
-    Object.assign(ui, { reps: null, kg: null, timer: null });
+    Object.assign(ui, { reps: null, kg: null, timer: null, listing: false });
     toast(`${look(day, move).name} it is. Full points.`);
   }),
   downsize: withMission((day, mission, pos) => {
