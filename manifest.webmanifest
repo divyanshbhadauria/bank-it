@@ -1,0 +1,13 @@
+{
+  "name": "BANK IT",
+  "short_name": "BANK IT",
+  "description": "A gym game for someone who gets bored.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10161e",
+  "theme_color": "#10161e",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
